@@ -41,6 +41,7 @@ class StoreProductRequest extends FormRequest
             'stock'               => 'required_if:product_type,simple|nullable|integer|min:0',
             'meta_title'          => 'nullable|string|max:255',
             'meta_description'    => 'nullable|string|max:500',
+            'canonical_url'       => 'nullable|url|max:255',
             'status'              => 'required|in:0,1',
             'sort_order'          => 'required|integer|min:1',
             'primary_photo'       => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp,avif|max:2048',

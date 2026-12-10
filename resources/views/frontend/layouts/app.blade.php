@@ -11,8 +11,22 @@
     <meta name="title" content="@yield('title', 'OpenSesame BD - Your Online Fashion Store')">
     <meta name="description"
           content="@yield('meta_description', 'Shop the latest fashion, accessories & more at OpenSesame BD. Fast delivery across Bangladesh.')">
-    <meta name="robots" content="@yield('robots', 'index, follow')">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
+    @php
+        // Robots: page level value wins, otherwise route based defaults. Search
+        // result pages are always noindex regardless of the shared listing view.
+        $seoRobots = trim($__env->yieldContent('robots')) ?: \App\Support\Seo::robots();
+
+        if (request()->routeIs('shop.search')) {
+            $seoRobots = 'noindex, follow';
+        }
+    @endphp
+    <meta name="robots" content="{{ $seoRobots }}">
+    @php
+        // Exactly one canonical per page: an admin override wins, otherwise the
+        // cleaner strips tracking/filter parameters (pagination is kept).
+        $seoCanonical = \App\Support\Seo::canonical($__env->yieldContent('canonical'));
+    @endphp
+    <link rel="canonical" href="{{ $seoCanonical }}">
 
     @yield('preload')
 
@@ -22,7 +36,7 @@
     <meta property="og:title" content="@yield('og_title', 'OpenSesame BD - Your Online Fashion Store')">
     <meta property="og:description"
           content="@yield('og_description', 'Shop the latest fashion, accessories & more at OpenSesame BD. Fast delivery across Bangladesh.')">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
     <meta property="og:image" content="@yield('og_image', asset('images/og.webp'))">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">

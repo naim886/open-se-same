@@ -15,6 +15,7 @@
         'social' => ['label' => 'Social Media Links', 'icon' => 'fas fa-share-alt'],
         'notifications' => ['label' => 'Notifications', 'icon' => 'fas fa-bell'],
         'inventory' => ['label' => 'Inventory & CRM', 'icon' => 'fas fa-warehouse'],
+        'seo' => ['label' => 'SEO', 'icon' => 'fas fa-magnifying-glass-chart'],
     ];
 
     $activeTab = (string) old('section', request('tab', 'delivery'));
@@ -695,6 +696,46 @@
                             <i class="fas fa-save me-1"></i>Save Inventory &amp; CRM
                         </button>
                     </div>
+                    </form>
+                </div>
+
+                {{-- SEO --}}
+                <div class="tab-pane fade {{ $activeTab === 'seo' ? 'show active' : '' }}"
+                     id="settings-seo" role="tabpanel" aria-labelledby="settings-tab-seo">
+                    <form action="{{ route('settings.update') }}" method="POST">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="section" value="seo">
+                        <div class="card mb-4">
+                            <div class="card-header fw-bold">
+                                <i class="fas fa-magnifying-glass-chart me-2"></i>Homepage SEO
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    @include('backend.partials.seo-fields', [
+                                        'seoPrefix'          => 'home',
+                                        'seoTitleName'       => 'settings[seo.home.meta_title]',
+                                        'seoDescriptionName' => 'settings[seo.home.meta_description]',
+                                        'seoCanonicalName'   => 'settings[seo.home.canonical]',
+                                        'seoMetaTitle'       => $val('seo.home.meta_title'),
+                                        'seoMetaDescription' => $val('seo.home.meta_description'),
+                                        'seoCanonical'       => $val('seo.home.canonical'),
+                                        'seoContent'         => $val('seo.home.content'),
+                                        'seoContentName'     => 'settings[seo.home.content]',
+                                        'seoContentLabel'    => 'Homepage SEO content (rendered above the footer)',
+                                        'seoPreviewUrl'      => url('/'),
+                                        'seoUseOld'          => false,
+                                        'seoIntro'           => 'Homepage metadata and the long SEO content block shown near the bottom of the homepage.',
+                                    ])
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end mb-5">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Save SEO
+                            </button>
+                        </div>
                     </form>
                 </div>
 

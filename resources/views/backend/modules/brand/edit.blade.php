@@ -122,6 +122,18 @@
                             <img src="" alt="Mobile Banner Preview" class="img-thumbnail" style="max-width: 100%; height: auto;">
                         </div>
                     </div>
+
+                    @include('backend.partials.seo-fields', [
+                        'seoPrefix'          => 'brand',
+                        'seoMetaTitle'       => $brand->meta_title,
+                        'seoMetaDescription' => $brand->meta_description,
+                        'seoCanonical'       => $brand->canonical_url,
+                        'seoContent'         => (string) $brand->description,
+                        'seoContentName'     => 'description',
+                        'seoContentLabel'    => 'Brand SEO content',
+                        'seoPreviewUrl'      => route('shop.brand', $brand->slug),
+                        'seoIntro'           => 'Brand pages get their own title, description and content block so each brand can rank for brand searches.',
+                    ])
                 </div>
                 <div class="row mt-4 justify-content-center">
                     <div class="col-lg-4">

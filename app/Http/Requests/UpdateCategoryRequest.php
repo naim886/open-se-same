@@ -26,6 +26,10 @@ class UpdateCategoryRequest extends FormRequest
             'name'              => ['required', 'string', 'max:255'],
             'slug'              => ['required', 'string', 'max:255', 'unique:categories,slug,' . $this->category->id],
             'short_description' => ['required', 'string', 'max:255'],
+            'description'       => ['nullable', 'string', 'max:20000'],
+            'meta_title'        => ['nullable', 'string', 'max:255'],
+            'meta_description'  => ['nullable', 'string', 'max:320'],
+            'canonical_url'     => ['nullable', 'url', 'max:255'],
             'status'            => ['required', 'string', 'in:' . implode(',', array_keys(\App\Models\Category::STATUS_LIST))],
             'sort_order'        => ['required', 'numeric'],
             'parent_id'         => [

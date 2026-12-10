@@ -85,6 +85,15 @@
                         <p class="validation-message">{{$message}}</p>
                         @enderror
                     </div>
+
+                    @include('backend.partials.seo-fields', [
+                        'seoPrefix'          => 'category',
+                        'seoContent'         => '',
+                        'seoContentName'     => 'description',
+                        'seoContentLabel'    => 'Category SEO content',
+                        'seoPreviewUrl'      => url('/'),
+                        'seoIntro'           => 'Title, description and the long content block shown below the product grid on this category page.',
+                    ])
                 </div>
                 <div class="row mt-4 justify-content-center">
                     <div class="col-lg-4">

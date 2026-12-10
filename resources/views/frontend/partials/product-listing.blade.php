@@ -133,3 +133,18 @@
         </div>
     </div>
 </section>
+
+@php
+    // Long-form SEO content for this category/brand (admin -> SEO content field).
+    $listingSeoContent = \App\Support\Seo::content($category?->description ?? $brand?->description);
+@endphp
+
+@if($listingSeoContent !== '')
+    <section class="listing-seo-content" aria-label="More about this collection">
+        <div class="container">
+            <div class="seo-rich-content">
+                {!! $listingSeoContent !!}
+            </div>
+        </div>
+    </section>
+@endif

@@ -262,20 +262,14 @@
                                     </div>
                                     <div class="card-body bg-transparent">
                                         <div class="row">
-                                            <div class="col-lg-12 mb-3">
-                                                {{html()->label('Meta Title', 'meta_title')}}
-                                                {{html()->text('meta_title')->placeholder('SEO friendly title')->class('form-control')}}
-                                                @error('meta_title')
-                                                <p class="validation-message">{{$message}}</p>
-                                                @enderror
-                                            </div>
-                                            <div class="col-lg-12 mb-3">
-                                                {{html()->label('Meta Description', 'meta_description')}}
-                                                {{html()->textarea('meta_description')->placeholder('SEO friendly description')->class('form-control')->rows(3)}}
-                                                @error('meta_description')
-                                                <p class="validation-message">{{$message}}</p>
-                                                @enderror
-                                            </div>
+                                            @include('backend.partials.seo-fields', [
+                                                'seoPrefix'          => 'product',
+                                                'seoMetaTitle'       => $product->meta_title,
+                                                'seoMetaDescription' => $product->meta_description,
+                                                'seoCanonical'       => $product->canonical_url,
+                                                'seoPreviewUrl'      => route('shop.product', $product->slug),
+                                                'seoIntro'           => 'Used on the product page. Leave blank to fall back to the product name and short description.',
+                                            ])
                                             <div class="col-lg-12 mb-3">
                                                 {{html()->label('OG Image (1200px X 630px)', 'og_image')}}
                                                 {{html()->file('og_image')->class('form-control')}}

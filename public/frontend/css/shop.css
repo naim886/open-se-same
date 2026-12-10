@@ -1,6 +1,6 @@
 /* ===========================
    OpenSesame BD - SHOP CSS
-   Brand: Primary Green #007d50 → Secondary Yellow #ffd032
+   Brand: Primary Green #007d50 â†’ Secondary Yellow #ffd032
 =========================== */
 
 :root {
@@ -210,7 +210,7 @@ img { max-width: 100%; }
     color: #fff;
 }
 
-/* Nested sub categories, opened on hover (or keyboard focus) — never on click. */
+/* Nested sub categories, opened on hover (or keyboard focus) â€” never on click. */
 .category-nav-item {
     position: relative;
     display: flex;
@@ -661,7 +661,7 @@ img { max-width: 100%; }
     cursor: zoom-in;
 }
 
-/* ── Product image zoom (hover magnifier) + click-to-enlarge lightbox ── */
+/* â”€â”€ Product image zoom (hover magnifier) + click-to-enlarge lightbox â”€â”€ */
 .product-zoom {
     position: relative;
     overflow: hidden;
@@ -2411,7 +2411,7 @@ body.product-lightbox-open {
     font-size: 14px;
 }
 
-/* ── Rich content typography (CMS editor / Elementor output) ── */
+/* â”€â”€ Rich content typography (CMS editor / Elementor output) â”€â”€ */
 .page-content {
     color: var(--text-body);
     font-size: 15px;
@@ -2578,7 +2578,7 @@ body.product-lightbox-open {
     margin-bottom: 0;
 }
 
-/* ── CMS sidebar ── */
+/* â”€â”€ CMS sidebar â”€â”€ */
 .cms-side-card {
     margin-bottom: 18px;
     padding: 22px 22px 18px;
@@ -2764,4 +2764,101 @@ body.product-lightbox-open {
     .footer-ssl picture {
         max-width: 300px;
     }
+}
+
+/* ====== SEO CONTENT SECTIONS (homepage + category/brand) ====== */
+.home-seo-content,
+.listing-seo-content {
+    padding: 36px 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+}
+
+.listing-seo-content {
+    margin-top: 34px;
+}
+
+.seo-rich-content {
+    max-width: 920px;
+    margin: 0 auto;
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: var(--text-body);
+}
+
+.seo-rich-content>*:first-child { margin-top: 0; }
+.seo-rich-content>*:last-child { margin-bottom: 0; }
+.seo-rich-content p { margin: 0 0 14px; }
+
+.seo-rich-content h2,
+.seo-rich-content h3,
+.seo-rich-content h4,
+.seo-rich-content h5,
+.seo-rich-content h6 {
+    color: var(--text-dark);
+    line-height: 1.35;
+    font-weight: 700;
+    margin: 26px 0 10px;
+}
+
+.seo-rich-content h2 { font-size: 22px; }
+.seo-rich-content h3 { font-size: 18px; }
+.seo-rich-content h4 { font-size: 16px; }
+.seo-rich-content h5 { font-size: 15px; }
+.seo-rich-content h6 { font-size: 14px; }
+
+.seo-rich-content ul,
+.seo-rich-content ol {
+    padding-left: 22px;
+    margin: 0 0 14px;
+}
+
+.seo-rich-content li { margin-bottom: 6px; }
+
+.seo-rich-content a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.seo-rich-content a:hover { color: var(--primary-dark); }
+
+.seo-rich-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin: 10px 0;
+    display: block;
+}
+
+.seo-rich-content blockquote {
+    margin: 0 0 14px;
+    padding: 10px 16px;
+    border-left: 3px solid var(--primary);
+    background: var(--bg-light);
+    border-radius: 0 8px 8px 0;
+}
+
+.seo-rich-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 16px;
+    font-size: 13.5px;
+}
+
+.seo-rich-content th,
+.seo-rich-content td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+}
+
+.seo-rich-content th { background: var(--bg-light); }
+
+@media (max-width: 767.98px) {
+    .home-seo-content,
+    .listing-seo-content { padding: 24px 0; }
+    .seo-rich-content { font-size: 14px; line-height: 1.7; }
+    .seo-rich-content h2 { font-size: 19px; }
+    .seo-rich-content h3 { font-size: 16.5px; }
 }

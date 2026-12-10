@@ -130,6 +130,18 @@
                             <img src="" alt="Mobile Banner Preview" class="img-thumbnail" style="max-width: 300px; height: auto;">
                         </div>
                     </div>
+
+                    @include('backend.partials.seo-fields', [
+                        'seoPrefix'          => 'category',
+                        'seoMetaTitle'       => $category->meta_title,
+                        'seoMetaDescription' => $category->meta_description,
+                        'seoCanonical'       => $category->canonical_url,
+                        'seoContent'         => (string) $category->description,
+                        'seoContentName'     => 'description',
+                        'seoContentLabel'    => 'Category SEO content',
+                        'seoPreviewUrl'      => route('shop.category', $category->slug),
+                        'seoIntro'           => 'Title, description and the long content block shown below the product grid on this category page.',
+                    ])
                 </div>
                 <div class="text-center">
                     {{html()->submit('Update Category')->class('btn btn-primary px-4')}}

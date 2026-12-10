@@ -1,11 +1,28 @@
 @extends('frontend.layouts.app')
 
-@section('title', $brand->name . ' Products - OpenSesame BD')
-@section('meta_description', 'Shop ' . $brand->name . ' products at OpenSesame BD. Best quality products with fast delivery across Bangladesh.')
-@section('og_title', $brand->name . ' Products - OpenSesame BD')
-@section('og_description', 'Shop ' . $brand->name . ' products at OpenSesame BD. Best quality products with fast delivery across Bangladesh.')
+@php
+    $seoTitle = \App\Support\Seo::title(
+        $brand->meta_title,
+        $brand->name . ' Products â€“ Buy Online in Bangladesh | OpenSesame BD'
+    );
+
+    $seoDescription = \App\Support\Seo::description(
+        $brand->meta_description,
+        $brand->short_description,
+        'Shop ' . $brand->name . ' products at OpenSesame BD with fast delivery across Bangladesh.'
+    );
+
+    $seoCanonical = $brand->canonical_url;
+    $seoOgImage   = $brand->banner_url ?? $brand->logo_url ?? asset('images/og.webp');
+@endphp
+
+@section('title', $seoTitle)
+@section('meta_description', $seoDescription)
+@section('og_title', $seoTitle)
+@section('og_description', $seoDescription)
+@section('og_image', $seoOgImage)
+@section('canonical', (string) $seoCanonical)
 @section('robots', 'index, follow')
-@section('og_image', $brand->banner_url ?? $brand->logo_url ?? asset('images/og.webp'))
 
 @section('schema')
 @php

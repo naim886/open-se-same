@@ -62,6 +62,24 @@ class GenerateSitemap extends Command
         $this->line("  <fg=green>  OK</>  Added <fg=cyan>{$categories->count()}</> category pages");
         $count += $categories->count();
 
+        // Brands (their pages carry their own SEO content and canonical URL)
+        $brands = \App\Models\Brand::query()
+            ->where('status', \App\Models\Brand::STATUS_ACTIVE)
+            ->orderBy('sort_order')
+            ->get(['slug', 'updated_at']);
+
+        foreach ($brands as $brand) {
+            $sitemap->add(
+                Url::create(route('shop.brand', $brand->slug))
+                    ->setLastModificationDate($brand->updated_at)
+                    ->setPriority(0.8)
+                    ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
+            );
+        }
+
+        $this->line("  <fg=green>  OK</>  Added <fg=cyan>{$brands->count()}</> brand pages");
+        $count += $brands->count();
+
         // ── Products ──────────────────────────────────────────────────
         $products = Product::query()
             ->where('status', Product::STATUS_ACTIVE)

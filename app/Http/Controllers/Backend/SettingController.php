@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 class SettingController extends Controller
 {
-    /** Keys submitted as checkboxes — absent means "off". */
+    /** Keys submitted as checkboxes â€” absent means "off". */
     private const BOOLEAN_KEYS = [
         'notification.order_confirmation',
         'notification.admin_new_order',
@@ -29,6 +29,7 @@ class SettingController extends Controller
         'social.tiktok_url',
         'social.messenger_url',
         'social.whatsapp_url',
+        'seo.home.canonical',
         'courier.steadfast.base_url',
         'courier.pathao.base_url',
         'payment.sslcommerz.base_url',
@@ -56,6 +57,7 @@ class SettingController extends Controller
         'social' => ['social.'],
         'notifications' => ['notification.'],
         'inventory' => ['inventory.', 'crm.'],
+        'seo' => ['seo.'],
     ];
 
     private const SECTION_LABELS = [
@@ -67,6 +69,7 @@ class SettingController extends Controller
         'social' => 'Social Media Links',
         'notifications' => 'Notifications',
         'inventory' => 'Inventory & CRM',
+        'seo' => 'SEO',
     ];
 
     public function index(): View

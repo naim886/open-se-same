@@ -77,6 +77,15 @@
                         <p class="validation-message">{{$message}}</p>
                         @enderror
                     </div>
+
+                    @include('backend.partials.seo-fields', [
+                        'seoPrefix'          => 'brand',
+                        'seoContent'         => '',
+                        'seoContentName'     => 'description',
+                        'seoContentLabel'    => 'Brand SEO content',
+                        'seoPreviewUrl'      => url('/'),
+                        'seoIntro'           => 'Brand pages get their own title, description and content block so each brand can rank for brand searches.',
+                    ])
                 </div>
                 <div class="row mt-4 justify-content-center">
                     <div class="col-lg-4">

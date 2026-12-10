@@ -32,5 +32,5 @@ Allow: /js/
 Allow: /frontend/
 
 # Sitemap location
-Sitemap: https://opensesame.com/sitemap.xml
+Sitemap: https://opensesame.com.bd/sitemap.xml
 

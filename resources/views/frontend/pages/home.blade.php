@@ -1,9 +1,20 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'OpenSesame BD | Best treasures  & miniature car in Bangladesh')
-@section('meta_description', 'Shop the Unlock hidden treasures& hot miniature car at OpenSesame BD. Real roses from ৳499, sexy miniature car from ৳499. Fast delivery across Bangladesh.')
-@section('og_title', 'OpenSesame BD | Best treasures  & miniature car in Bangladesh')
-@section('og_description', 'Shop the Unlock hidden treasures & hot miniature car at OpenSesame BD. Real roses from ৳499, sexy miniature car from ৳499. Fast delivery across Bangladesh.')
+@php
+    $seoHomeTitle       = trim((string) \App\Models\Setting::effective('seo.home.meta_title'));
+    $seoHomeDescription = trim((string) \App\Models\Setting::effective('seo.home.meta_description'));
+    $seoHomeCanonical   = trim((string) \App\Models\Setting::effective('seo.home.canonical'));
+    $seoHomeContent     = \App\Support\Seo::content(\App\Models\Setting::effective('seo.home.content'));
+
+    $seoHomeTitle       = $seoHomeTitle ?: 'OpenSesame BD | Best treasures & miniature car in Bangladesh';
+    $seoHomeDescription = $seoHomeDescription ?: 'Shop hidden treasures, rose bears and miniature cars at OpenSesame BD. Fast delivery across Bangladesh.';
+@endphp
+
+@section('title', $seoHomeTitle)
+@section('meta_description', $seoHomeDescription)
+@section('og_title', $seoHomeTitle)
+@section('og_description', $seoHomeDescription)
+@section('canonical', $seoHomeCanonical)
 @section('robots', 'index, follow')
 
 @php
@@ -20,8 +31,8 @@
 use Spatie\SchemaOrg\Schema;
 
 echo Schema::webPage()
-    ->name('OpenSesame BD | Best treasures  & miniature car in Bangladesh')
-    ->description('Shop the Unlock hidden treasures & hot miniature car at OpenSesame BD. Real roses from ৳499, sexy miniature car from ৳499. Fast delivery across Bangladesh.')
+    ->name($seoHomeTitle)
+    ->description($seoHomeDescription)
     ->url(route('shop.home'))
     ->breadcrumb(Schema::breadcrumbList()->itemListElement([
         Schema::listItem()->position(1)->name('Home')->item(route('shop.home')),
@@ -329,6 +340,18 @@ if ($schemaProducts->isNotEmpty()) {
         </div>
     </div>
 </section>
+
+{{-- SEO content block (Admin -> Settings -> SEO). H1 is demoted to H2 so the
+     homepage keeps a single H1. --}}
+@if($seoHomeContent !== '')
+    <section class="home-seo-content" aria-label="About OpenSesame BD">
+        <div class="container">
+            <div class="seo-rich-content">
+                {!! $seoHomeContent !!}
+            </div>
+        </div>
+    </section>
+@endif
 
 @endsection
 

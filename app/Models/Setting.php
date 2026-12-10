@@ -97,6 +97,12 @@ class Setting extends Model
         'social.tiktok_url' => '',
         'social.messenger_url' => 'https://m.me/opensesame1',
         'social.whatsapp_url' => 'https://wa.me/+8801826339988',
+
+        // Homepage SEO (Settings -> SEO). The content block renders above the footer.
+        'seo.home.meta_title' => 'OpenSesame BD | Best treasures & miniature car in Bangladesh',
+        'seo.home.meta_description' => 'Shop hidden treasures and miniature cars at OpenSesame BD. Real roses from ৳499, miniature cars from ৳499. Fast delivery across Bangladesh.',
+        'seo.home.canonical' => '',
+        'seo.home.content' => '',
     ];
 
     /** Request-scoped memo so a page load never queries settings twice. */

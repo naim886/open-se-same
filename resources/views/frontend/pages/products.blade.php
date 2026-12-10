@@ -1,9 +1,28 @@
 @extends('frontend.layouts.app')
 
-@section('title', ($category ? $category->name.' - ' : 'All Products - ').'OpenSesame BD')
-@section('meta_description', $category ? 'Shop '.$category->name.' at OpenSesame BD. Best quality products with fast delivery across Bangladesh.' : 'Shop all products at OpenSesame BD. treasures s, miniature car & fashion with fast delivery across Bangladesh.')
-@section('og_title', ($category ? $category->name.' - ' : 'All Products - ').'OpenSesame BD')
-@section('og_description', $category ? 'Shop '.$category->name.' at OpenSesame BD. Best quality products with fast delivery across Bangladesh.' : 'Shop all products at OpenSesame BD. treasures s, miniature car & fashion with fast delivery across Bangladesh.')
+@php
+    $seoTitle = $category
+        ? \App\Support\Seo::title($category->meta_title, $category->name . ' â€“ Buy Online in Bangladesh | OpenSesame BD')
+        : 'All Products â€“ OpenSesame BD';
+
+    $seoDescription = $category
+        ? \App\Support\Seo::description(
+            $category->meta_description,
+            $category->short_description,
+            'Shop ' . $category->name . ' at OpenSesame BD with fast delivery across Bangladesh.'
+        )
+        : \App\Support\Seo::description(null, null, 'Shop all products at OpenSesame BD with fast delivery across Bangladesh.');
+
+    $seoCanonical = $category?->canonical_url;
+    $seoOgImage   = $category?->banner_url ?? asset('images/og.webp');
+@endphp
+
+@section('title', $seoTitle)
+@section('meta_description', $seoDescription)
+@section('og_title', $seoTitle)
+@section('og_description', $seoDescription)
+@section('og_image', $seoOgImage)
+@section('canonical', (string) $seoCanonical)
 @section('robots', 'index, follow')
 
 @section('schema')
@@ -63,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     @if(request('q'))
-    // ── Meta Pixel + GA4: Search ─────────────────────────────────────
+    // â”€â”€ Meta Pixel + GA4: Search â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (typeof ocTrack === 'function') {
         ocTrack('Search', {
             search_string: {!! json_encode(request('q')) !!}

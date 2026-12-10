@@ -695,6 +695,7 @@ class Product extends Model
             'stock'             => $request->input('stock'),
             'meta_title'        => $request->input('meta_title'),
             'meta_description'  => $request->input('meta_description'),
+            'canonical_url'     => $request->input('canonical_url') ?: null,
             'status'            => $request->input('status'),
             'sort_order'        => $request->input('sort_order'),
             'stock_text'        => $request->input('stock_text'),
