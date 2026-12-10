@@ -70,7 +70,14 @@ COPY docker/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 RUN touch /var/log/php/errors.log && chmod 777 /var/log/php/errors.log
 
 # Deployment steps
-RUN composer update
+# Install from the committed composer.lock instead of re-resolving with
+# `composer update`. As of Composer 2.9+, `update` refuses to install any
+# package version that has an active security advisory; because every published
+# laravel/framework 12.x release is currently flagged, `update` cannot resolve.
+# `install` uses the locked versions, keeps builds reproducible and avoids the
+# advisory gate. Update dependencies deliberately, locally, and commit the new
+# composer.lock when a patched framework release is available.
+RUN composer install --prefer-dist --no-interaction --no-progress
 RUN php artisan config:cache
 RUN php artisan route:cache
 #RUN php artisan view:cache

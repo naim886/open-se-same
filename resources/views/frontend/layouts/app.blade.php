@@ -154,15 +154,6 @@
             --transition: all .25s ease
         }
 
-        /* Reserve the glyph box for icon-font placeholders so layout does not
-           reflow when the deferred Font Awesome stylesheet applies. */
-        i.fas, i.far, i.fab, i.fal, i.fad {
-            display: inline-block;
-            width: 1em;
-            font-style: normal;
-            text-align: center
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
