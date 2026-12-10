@@ -20,10 +20,19 @@
                         {{-- initial row will be inserted by JS --}}
                     </div>
                     <button type="button" id="add-product-btn" class="btn btn-sm btn-outline-primary">Add Product</button>
+                    <button type="button" id="add-custom-item-btn" class="btn btn-sm btn-outline-secondary ms-1">
+                        <i class="fas fa-pen-to-square me-1"></i>Custom Item
+                    </button>
+                    <div class="form-text mt-2">
+                        Use <strong>Custom Item</strong> to add anything that is not in the catalog (name + price only, no stock change).
+                    </div>
                     @error('product_ids')
                     <p class="validation-message">{{$message}}</p>
                     @enderror
                     @error('product_ids.*')
+                    <p class="validation-message">{{$message}}</p>
+                    @enderror
+                    @error('custom_names.*')
                     <p class="validation-message">{{$message}}</p>
                     @enderror
                     @error('quantities.*')

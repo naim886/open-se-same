@@ -329,31 +329,7 @@
                                 <p class="validation-message">{{$message}}</p>
                                 @enderror
                             </div>
-                            <div class="col-lg-6 mb-4 position-relative">
-                                {{html()->label('Product Gallery (Multiple Images)', 'gallery')}}
-                                <input type="file" name="gallery[]" class="form-control" multiple accept="image/*">
-                                @if($product->photos->count() > 0)
-                                    <div class="product-gallery-display-area mt-4">
-                                        <div class="d-flex flex-wrap gap-2" id="galleryPreviewContainer">
-                                            @foreach($product->photos as $photo)
-                                                <div class="position-relative">
-                                                    <img src="{{asset('storage/' . $photo->photo_path)}}" alt="{{$photo->alt_text ?? 'Gallery'}}" class="img-thumbnail" style="width: 120px; height: 120px; object-fit: cover;">
-                                                    <small class="text-muted d-block text-center">Order: {{$photo->sort_order}}</small>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="product-gallery-display-area mt-4" style="display: none">
-                                        <div class="d-flex flex-wrap gap-2" id="galleryPreviewContainer">
-                                            <!-- Gallery previews will appear here -->
-                                        </div>
-                                    </div>
-                                @endif
-                                @error('gallery')
-                                <p class="validation-message">{{$message}}</p>
-                                @enderror
-                            </div>
+@include('backend.modules.product.partials.gallery-editor', ['photos' => $product->photos])
                         </div>
                     </div>
 

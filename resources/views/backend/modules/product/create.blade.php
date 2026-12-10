@@ -293,18 +293,7 @@
                                 <p class="validation-message">{{$message}}</p>
                                 @enderror
                             </div>
-                            <div class="col-lg-6 mb-4 position-relative">
-                                {{html()->label('Product Gallery (Multiple Images)', 'gallery')}}
-                                <input type="file" name="gallery[]" class="form-control" multiple accept="image/*">
-                                <div class="product-gallery-display-area mt-4" style="display: none">
-                                    <div class="d-flex flex-wrap gap-2" id="galleryPreviewContainer">
-                                        <!-- Gallery previews will appear here -->
-                                    </div>
-                                </div>
-                                @error('gallery')
-                                <p class="validation-message">{{$message}}</p>
-                                @enderror
-                            </div>
+                            @include('backend.modules.product.partials.gallery-editor')
                         </div>
                     </div>
 
@@ -677,41 +666,6 @@
                     reader.readAsDataURL(file);
                 } else {
                     $pre.hide();
-                }
-            });
-
-            // Setup gallery preview functionality
-            $('input[name="gallery[]"]').on('change', function(e) {
-                let files = e.target.files;
-                let $displayArea = $('.product-gallery-display-area');
-                let $container = $('#galleryPreviewContainer');
-
-                $container.empty();
-
-                if (files.length > 0) {
-                    Array.from(files).forEach(function(file) {
-                        if (file) {
-                            let reader = new FileReader();
-                            reader.onload = function(e) {
-                                let $imgContainer = $('<div class="position-relative">');
-                                let $img = $('<img>').attr({
-                                    'src': e.target.result,
-                                    'alt': 'Gallery Preview',
-                                    'class': 'img-thumbnail'
-                                }).css({
-                                    'width': '120px',
-                                    'height': '120px',
-                                    'object-fit': 'cover'
-                                });
-                                $imgContainer.append($img);
-                                $container.append($imgContainer);
-                            };
-                            reader.readAsDataURL(file);
-                        }
-                    });
-                    $displayArea.show();
-                } else {
-                    $displayArea.hide();
                 }
             });
 

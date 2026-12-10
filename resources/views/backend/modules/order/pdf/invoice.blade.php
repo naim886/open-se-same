@@ -116,7 +116,7 @@
         <tr>
             <td>{{ $i + 1 }}</td>
             <td>
-                {{ $item->product_name ?? 'Product #' . $item->product_id }}
+                {{ $item->display_name }}
                 @if($item->variation_label)
                     <span class="muted">— {{ $item->variation_label }}</span>
                 @endif

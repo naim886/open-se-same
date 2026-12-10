@@ -388,7 +388,7 @@
         : $order->getPaymentMethodText();
 
     $itemName = function ($item) {
-        $name = trim((string) ($item->product_name ?: ('Product #' . $item->product_id)));
+        $name = $item->display_name;
         $variation = trim((string) ($item->variation_label ?? ''));
 
         if ($variation !== '') {

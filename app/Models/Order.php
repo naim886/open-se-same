@@ -327,7 +327,7 @@ class Order extends Model
 
             $items[] = [
                 'order_id'        => $order->id,
-                'product_id'      => (int)$prodId,
+                'product_id'      => $prodId === null || $prodId === '' ? null : (int) $prodId,
                 'variation_id'    => $variationIds[$idx] ?? null,
                 'variation_label' => $variationLabels[$idx] ?? null,
                 'product_name'    => $productNames[$idx] ?? null,
@@ -830,6 +830,7 @@ class Order extends Model
             $productIds      = $payload['product_ids']      ?? [];
             $quantities      = $payload['quantities']       ?? [];
             $unitPrices      = $payload['unit_prices']      ?? [];
+            $productNames    = $payload['product_names']    ?? [];
             $variationIds    = $payload['variation_ids']    ?? [];
             $variationLabels = $payload['variation_labels'] ?? [];
 
@@ -856,9 +857,10 @@ class Order extends Model
 
                 $items[] = [
                     'order_id'        => $this->id,
-                    'product_id'      => (int) $prodId,
+                    'product_id'      => $prodId === null || $prodId === '' ? null : (int) $prodId,
                     'variation_id'    => $variationIds[$idx]    ?? null,
                     'variation_label' => $variationLabels[$idx] ?? null,
+                    'product_name'    => $productNames[$idx]    ?? null,
                     'unit_price'      => $unit,
                     'cost_price'      => $existingByKey[$lineKey] ?? $itemCosts[$idx] ?? null,
                     'quantity'        => $qty,

@@ -196,6 +196,13 @@ class Product extends Model
                 $galleryFiles = [$galleryFiles];
             }
 
+            // Apply the order the admin dragged the previews into.
+            $galleryFiles = $this->sortUploadedGallery(
+                $galleryFiles,
+                (array) $request->input('gallery_order', []),
+                $request->boolean('gallery_managed')
+            );
+
             Log::info('Gallery files detected: ' . count($galleryFiles));
             $sortOrder = 1;
             foreach ($galleryFiles as $file) {
@@ -310,48 +317,120 @@ class Product extends Model
             $productData['og_image'] = $newPath;
         }
 
-        // Handle gallery photos using ProductPhoto model
-        if ($request->hasFile('gallery')) {
-            // Delete existing gallery photos
-            foreach ($this->photos as $photo) {
-                ImageUploadManager::deletePhoto($photo->photo_path);
-                ImageUploadManager::deletePhoto(self::toThumbPath($photo->photo_path));
-                $photo->delete();
-            }
+        // -- Gallery photos: one ordered list of saved images + new uploads --
+        $galleryOrder = array_values((array) $request->input('gallery_order', []));
+        $managed      = $request->boolean('gallery_managed');
 
-            // Add new gallery photos
+        // 1. Remove the images the admin deleted.
+        $deletePhotoIds = array_values(array_filter(array_map('intval', (array) $request->input('delete_photos', []))));
+
+        if ($deletePhotoIds !== []) {
+            $this->photos()->whereIn('id', $deletePhotoIds)->get()->each(
+                static function (ProductPhoto $photo): void {
+                    ImageUploadManager::deletePhoto($photo->photo_path);
+                    ImageUploadManager::deletePhoto(self::toThumbPath($photo->photo_path));
+                    $photo->delete();
+                }
+            );
+        }
+
+        // 2. Upload the new files that survived the preview. Their index in the
+        //    order list ("new:2") maps back to the file input position.
+        $wantedIndexes = [];
+
+        foreach ($galleryOrder as $token) {
+            if (preg_match('/^new:(\d+)$/', (string) $token, $match)) {
+                $wantedIndexes[(int) $match[1]] = true;
+            }
+        }
+
+        $createdByIndex = [];
+
+        if ($request->hasFile('gallery')) {
             $galleryFiles = $request->file('gallery');
 
-            // Handle both single file and multiple files
             if (!is_array($galleryFiles)) {
                 $galleryFiles = [$galleryFiles];
             }
 
-            $sortOrder = 1;
-            foreach ($galleryFiles as $file) {
-                if ($file && $file->isValid()) {
-                    $imgName  = generateUniqueImageName($request->input('slug') . '-gallery');
-                    $filename = (new ImageUploadManager())
-                        ->file($file)
-                        ->name($imgName)
-                        ->path(self::GALLERY_PATH)
-                        ->width(self::GALLERY_WIDTH)
-                        ->height(self::GALLERY_HEIGHT)
-                        ->upload();
-                    (new ImageUploadManager())
-                        ->file($file)
-                        ->name($imgName)
-                        ->path(self::GALLERY_THUMB_PATH)
-                        ->width(self::THUMB_WIDTH)
-                        ->height(self::THUMB_HEIGHT)
-                        ->upload();
-                    $this->photos()->create([
-                        'photo_path' => ltrim(self::GALLERY_PATH, '/') . $filename,
-                        'sort_order' => $sortOrder,
-                        'status'     => ProductPhoto::STATUS_ACTIVE
-                    ]);
-                    $sortOrder++;
+            foreach ($galleryFiles as $index => $file) {
+                // Managed mode: anything removed from the preview is not uploaded.
+                if ($managed && ! isset($wantedIndexes[$index])) {
+                    continue;
                 }
+
+                if (! $file || ! $file->isValid()) {
+                    continue;
+                }
+
+                $imgName  = generateUniqueImageName($request->input('slug') . '-gallery');
+                $filename = (new ImageUploadManager())
+                    ->file($file)
+                    ->name($imgName)
+                    ->path(self::GALLERY_PATH)
+                    ->width(self::GALLERY_WIDTH)
+                    ->height(self::GALLERY_HEIGHT)
+                    ->upload();
+                (new ImageUploadManager())
+                    ->file($file)
+                    ->name($imgName)
+                    ->path(self::GALLERY_THUMB_PATH)
+                    ->width(self::THUMB_WIDTH)
+                    ->height(self::THUMB_HEIGHT)
+                    ->upload();
+                $photo = $this->photos()->create([
+                    'photo_path' => ltrim(self::GALLERY_PATH, '/') . $filename,
+                    'sort_order' => 9999,
+                    'status'     => ProductPhoto::STATUS_ACTIVE,
+                ]);
+                $createdByIndex[$index] = (int) $photo->id;
+            }
+        }
+
+        // 3. Persist the dragged order: "photo:12", "new:0" (and legacy plain ids).
+        $orderedIds = [];
+
+        foreach ($galleryOrder as $token) {
+            $token   = (string) $token;
+            $photoId = null;
+
+            if (preg_match('/^photo:(\d+)$/', $token, $match)) {
+                $photoId = (int) $match[1];
+            } elseif (preg_match('/^new:(\d+)$/', $token, $match)) {
+                $photoId = $createdByIndex[(int) $match[1]] ?? null;
+            } elseif (ctype_digit($token)) {
+                $photoId = (int) $token;
+            }
+
+            if ($photoId) {
+                $orderedIds[] = $photoId;
+            }
+        }
+
+        // Backwards compatibility: a stale form may still post photo_order[].
+        if ($orderedIds === []) {
+            foreach ((array) $request->input('photo_order', []) as $legacyId) {
+                if (ctype_digit((string) $legacyId)) {
+                    $orderedIds[] = (int) $legacyId;
+                }
+            }
+        }
+
+        $orderedIds = array_values(array_unique($orderedIds));
+
+        if ($orderedIds !== []) {
+            $ownIds   = $this->photos()->pluck('id')->map(static fn ($id) => (int) $id)->all();
+            $position = 1;
+
+            foreach ($orderedIds as $photoId) {
+                if (in_array($photoId, $ownIds, true)) {
+                    $this->photos()->whereKey($photoId)->update(['sort_order' => $position++]);
+                }
+            }
+
+            // Any image missing from the payload (e.g. saved without JS) stays last.
+            foreach (array_diff($ownIds, $orderedIds) as $photoId) {
+                $this->photos()->whereKey($photoId)->update(['sort_order' => $position++]);
             }
         }
 
@@ -550,6 +629,53 @@ class Product extends Model
             ->each(fn ($v) => $v->delete());
     }
 
+    /**
+     * Order the freshly uploaded gallery files according to the preview order
+     * the admin arranged in the form (gallery_order holds indexes of the file
+     * input). Without JS the files keep their original order.
+     *
+     * @param  array<int, \Illuminate\Http\UploadedFile>  $files
+     * @param  array<int, mixed>  $order
+     * @return array<int, \Illuminate\Http\UploadedFile>
+     */
+    private function sortUploadedGallery(array $files, array $order, bool $managed): array
+    {
+        if (! $managed) {
+            // No JS: the browser's selection order is the upload order.
+            return $files;
+        }
+
+        if ($order === []) {
+            // The preview list was emptied in the UI, so nothing should upload.
+            return [];
+        }
+
+        $indexes = [];
+
+        foreach ($order as $value) {
+            $value = (string) $value;
+
+            if (preg_match('/^new:(\d+)$/', $value, $match)) {
+                $index = (int) $match[1];
+            } elseif (ctype_digit($value)) {
+                $index = (int) $value;
+            } else {
+                continue;
+            }
+
+            if (isset($files[$index])) {
+                $indexes[$index] = $index;
+            }
+        }
+
+        $sorted = [];
+        foreach (array_keys($indexes) as $index) {
+            $sorted[] = $files[$index];
+        }
+
+        return $sorted;
+    }
+
     private function prepareData(Request $request): array
     {
         $categoryIds = $this->resolveCategoryIds($request);
@@ -736,7 +862,9 @@ class Product extends Model
 
     public function photos()
     {
-        return $this->hasMany(ProductPhoto::class);
+        return $this->hasMany(ProductPhoto::class)
+            ->orderBy('sort_order')
+            ->orderBy('id');
     }
 
     public function activePhotos()

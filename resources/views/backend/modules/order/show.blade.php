@@ -105,6 +105,7 @@
                                 <tr>
                                     <th>#</th>
                                     <th>Product</th>
+                                    <th>SKU</th>
                                     <th class="text-center">Qty</th>
                                     <th class="text-end">Unit Price</th>
                                     <th class="text-end">Subtotal</th>
@@ -119,7 +120,7 @@
                                             <img src="{{ optional($item->product)->primary_photo ? asset('storage/' . optional($item->product)->primary_photo) : asset('images/placeholder-50x50.png') }}"
                                                  style="width:40px;height:40px;object-fit:cover;border-radius:4px;" alt="">
                                             <div>
-                                                <span>{{ optional($item->product)->name ?? ($item->product_name ?? 'Product unavailable') }}</span>
+                                                <span>{{ $item->display_name }}</span>
                                                 @if($item->variation_label)
                                                     <div class="d-flex flex-wrap gap-1 mt-1">
                                                         @foreach(explode(' / ', $item->variation_label) as $vPart)
@@ -130,12 +131,16 @@
                                             </div>
                                         </div>
                                     </td>
+                                    @php
+                                        $itemSku = $item->variation?->sku ?: optional($item->product)->sku;
+                                    @endphp
+                                    <td><code>{{ $itemSku ?: '—' }}</code></td>
                                     <td class="text-center">{{ $item->quantity }}</td>
                                     <td class="text-end">{{ number_format($item->unit_price, 2) }} tk</td>
                                     <td class="text-end">{{ number_format($item->subtotal, 2) }} tk</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="text-center text-muted">No items</td></tr>
+                                <tr><td colspan="6" class="text-center text-muted">No items</td></tr>
                             @endforelse
                             </tbody>
                         </table>

@@ -16,7 +16,7 @@ class InvoiceController extends Controller
      */
     public function invoice(Order $order): Response
     {
-        $order->load(['orderItems']);
+        $order->load(['orderItems.product']);
 
         $pdf = Pdf::loadView('backend.modules.order.pdf.invoice', [
             'order'   => $order,
@@ -33,7 +33,7 @@ class InvoiceController extends Controller
      */
     public function label(Order $order): Response
     {
-        $order->load(['orderItems']);
+        $order->load(['orderItems.product']);
 
         // 1 inch = 72 points, so 4in x 6in = 288 x 432.
         $pdf = Pdf::loadView('backend.modules.order.pdf.label', [

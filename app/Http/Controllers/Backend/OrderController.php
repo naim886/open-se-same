@@ -97,7 +97,9 @@ class OrderController extends Controller
         // Accept multiple products and quantities and pricing fields
         $request->validate([
             'product_ids'       => 'required|array|min:1',
-            'product_ids.*'     => 'required|integer',
+            'product_ids.*'     => 'required',
+            'custom_names'      => 'nullable|array',
+            'custom_names.*'    => 'nullable|string|max:255',
             'quantities'        => 'required|array',
             'quantities.*'      => 'required|integer|min:1',
             'unit_prices'       => 'required|array',
@@ -117,12 +119,21 @@ class OrderController extends Controller
         ]);
 
         try {
+            [$productIds, $productNames] = $this->normalizeOrderItems($request);
+
+            if ($invalid = $this->invalidItemMessage($productIds, $productNames)) {
+                return redirect()->back()->withInput()->with('error', $invalid);
+            }
+
             // Pass validated data array and authenticated user id to model
-            $data = $request->only([
-                'product_ids', 'quantities', 'unit_prices', 'variation_ids', 'variation_labels',
+            $data = array_merge($request->only([
+                'quantities', 'unit_prices', 'variation_ids', 'variation_labels',
                 'product_price', 'delivery_location', 'delivery_charge', 'paid_amount', 'order_total',
                 'customer_name', 'customer_phone', 'customer_address', 'customer_email',
                 'note', 'status', 'source'
+            ]), [
+                'product_ids'   => $productIds,
+                'product_names' => $productNames,
             ]);
             $userId = auth()->id();
 
@@ -147,6 +158,7 @@ class OrderController extends Controller
         $order->load([
             'product',
             'orderItems.product',
+            'orderItems.variation',
             'histories'       => fn ($q) => $q->latest(),
             'histories.user',
             'orderNotes'      => fn ($q) => $q->latest(),
@@ -176,7 +188,9 @@ class OrderController extends Controller
         // Validate same fields as store to safely update items and totals
         $request->validate([
             'product_ids'       => 'required|array|min:1',
-            'product_ids.*'     => 'required|integer',
+            'product_ids.*'     => 'required',
+            'custom_names'      => 'nullable|array',
+            'custom_names.*'    => 'nullable|string|max:255',
             'quantities'        => 'required|array',
             'quantities.*'      => 'required|integer|min:1',
             'unit_prices'       => 'required|array',
@@ -196,12 +210,21 @@ class OrderController extends Controller
         ]);
 
         try {
+            [$productIds, $productNames] = $this->normalizeOrderItems($request);
+
+            if ($invalid = $this->invalidItemMessage($productIds, $productNames)) {
+                return redirect()->back()->withInput()->with('error', $invalid);
+            }
+
             // Build data array similar to store
-            $data = $request->only([
-                'product_ids', 'quantities', 'unit_prices', 'variation_ids', 'variation_labels',
+            $data = array_merge($request->only([
+                'quantities', 'unit_prices', 'variation_ids', 'variation_labels',
                 'product_price', 'delivery_location', 'delivery_charge', 'paid_amount', 'order_total',
                 'customer_name', 'customer_phone', 'customer_address', 'customer_email',
                 'note', 'status', 'source'
+            ]), [
+                'product_ids'   => $productIds,
+                'product_names' => $productNames,
             ]);
 
             $actorId = auth()->id();
@@ -367,12 +390,71 @@ class OrderController extends Controller
     }
 
 
+    /**
+     * Normalise the submitted item rows so a row can either reference a catalog
+     * product or be a free-text custom line ("custom" + custom_names[i]).
+     *
+     * @return array{0: array<int, int|null>, 1: array<int, string|null>}
+     */
+    private function normalizeOrderItems(Request $request): array
+    {
+        $ids         = array_values((array) $request->input('product_ids', []));
+        $customNames = array_values((array) $request->input('custom_names', []));
+
+        $productNames = Product::query()
+            ->whereIn('id', array_values(array_filter(array_map('intval', $ids))))
+            ->pluck('name', 'id')
+            ->all();
+
+        $normalizedIds   = [];
+        $normalizedNames = [];
+
+        foreach ($ids as $index => $raw) {
+            $raw = is_string($raw) ? trim($raw) : $raw;
+
+            if ($raw === 'custom' || $raw === '' || $raw === null) {
+                $name = trim((string) ($customNames[$index] ?? ''));
+
+                $normalizedIds[$index]   = null;
+                $normalizedNames[$index] = $name !== '' ? $name : null;
+
+                continue;
+            }
+
+            $id = (int) $raw;
+
+            $normalizedIds[$index]   = $id > 0 ? $id : null;
+            $normalizedNames[$index] = $id > 0 ? ($productNames[$id] ?? null) : null;
+        }
+
+        return [$normalizedIds, $normalizedNames];
+    }
+
+    /**
+     * Message for a row that is neither a known product nor a named custom line.
+     *
+     * @param  array<int, int|null>  $productIds
+     * @param  array<int, string|null>  $productNames
+     */
+    private function invalidItemMessage(array $productIds, array $productNames): ?string
+    {
+        foreach ($productIds as $index => $productId) {
+            if (blank($productNames[$index] ?? null)) {
+                return $productId === null
+                    ? 'Please type a name for every custom item.'
+                    : 'One of the selected products could not be found. Please pick it again.';
+            }
+        }
+
+        return null;
+    }
+
     public function order_dependency(Request $request)
     {
         $product = null;
         if ($request->input('product_id')) {
             $product = Product::query()
-                ->select(['id', 'price', 'sale_price', 'primary_photo', 'product_type'])
+                ->select(['id', 'name', 'sku', 'price', 'sale_price', 'primary_photo', 'product_type'])
                 ->where('id', $request->input('product_id'))
                 ->first();
         }
@@ -389,12 +471,15 @@ class OrderController extends Controller
                     'id'    => $v->id,
                     'label' => $v->label,
                     'price' => $v->sale_price ? (float) $v->sale_price : (float) $v->price,
+                    'sku'   => (string) $v->sku,
                 ];
             })->values()->toArray();
         }
 
         return response()->json([
             'product' => [
+                'name'          => $product->name,
+                'sku'           => (string) $product->sku,
                 'price'         => $product->sale_price == 0 ? $product->price : $product->sale_price,
                 'primary_photo' => Storage::url($product->primary_photo),
                 'is_variant'    => $isVariant,

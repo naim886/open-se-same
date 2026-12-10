@@ -97,7 +97,7 @@
     @foreach($order->orderItems as $item)
         <tr class="item-row">
             <td>
-                {{ \Illuminate\Support\Str::limit($item->product_name ?? 'Product #' . $item->product_id, 28) }}
+                {{ \Illuminate\Support\Str::limit($item->display_name, 28) }}
                 @if($item->variation_label)<span class="muted">({{ $item->variation_label }})</span>@endif
             </td>
             <td class="right" style="width: 34px;">x{{ $item->quantity }}</td>
