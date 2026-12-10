@@ -3,7 +3,7 @@
 @php
     $seoTitle = \App\Support\Seo::title(
         $brand->meta_title,
-        $brand->name . ' Products â€“ Buy Online in Bangladesh | OpenSesame BD'
+        $brand->name . ' Products – Buy Online in Bangladesh | OpenSesame BD'
     );
 
     $seoDescription = \App\Support\Seo::description(

@@ -85,6 +85,9 @@ class OrderController extends Controller
         $products = Product::where('status', Product::STATUS_ACTIVE)
             ->with(['activeVariations.variationAttributes.attributeName', 'activeVariations.variationAttributes.attributeValue'])
             ->get();
+
+        Product::applyStorePricing($products);
+
         return view('backend.modules.order.create', compact('products', 'cms_content'));
     }
 
@@ -177,6 +180,9 @@ class OrderController extends Controller
         $products = Product::where('status', Product::STATUS_ACTIVE)
             ->with(['activeVariations.variationAttributes.attributeName', 'activeVariations.variationAttributes.attributeValue'])
             ->get();
+
+        Product::applyStorePricing($products);
+
         return view('backend.modules.order.edit', compact('order', 'products'));
     }
 
@@ -454,7 +460,7 @@ class OrderController extends Controller
         $product = null;
         if ($request->input('product_id')) {
             $product = Product::query()
-                ->select(['id', 'name', 'sku', 'price', 'sale_price', 'primary_photo', 'product_type'])
+                ->select(['id', 'name', 'sku', 'price', 'sale_price', 'category_id', 'primary_photo', 'product_type'])
                 ->where('id', $request->input('product_id'))
                 ->first();
         }
@@ -466,6 +472,12 @@ class OrderController extends Controller
         $variations = [];
         if ($isVariant) {
             $product->load(['activeVariations.variationAttributes.attributeName', 'activeVariations.variationAttributes.attributeValue']);
+        }
+
+        // Admin order forms must show the same campaign prices as the storefront.
+        Product::applyStorePricing([$product]);
+
+        if ($isVariant) {
             $variations = $product->activeVariations->map(function ($v) use ($product) {
                 return [
                     'id'    => $v->id,

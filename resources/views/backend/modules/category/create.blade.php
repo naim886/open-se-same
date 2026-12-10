@@ -55,6 +55,16 @@
                         @enderror
                     </div>
                     <div class="col-lg-6 mb-4 position-relative">
+                        {{html()->label('Category discount (%)', 'discount_percent')}}
+                        <input type="number" name="discount_percent" step="0.01" min="0" max="100"
+                               class="form-control" placeholder="e.g. 10"
+                               value="{{ old('discount_percent', $category->discount_percent ?? '') }}">
+                        <small class="text-muted">Applies to every product in this category and all child categories. Leave empty for no discount.</small>
+                        @error('discount_percent')
+                        <p class="validation-message">{{$message}}</p>
+                        @enderror
+                    </div>
+                    <div class="col-lg-6 mb-4 position-relative">
                         {{html()->label('Category icon (128px X 128px)', 'icon')}}
                         {{html()->file('icon')->class('form-control')}}
                         <div class="category-icon-display-area mt-4" style="display: none">

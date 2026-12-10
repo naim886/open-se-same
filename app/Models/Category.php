@@ -77,6 +77,7 @@ class Category extends Model
             'canonical_url'     => $request->input('canonical_url') ?: null,
             'status'            => $request->input('status'),
             'sort_order'        => $request->input('sort_order'),
+            'discount_percent'  => $request->filled('discount_percent') ? min(100, max(0, (float) $request->input('discount_percent'))) : null,
             'category_id'       => $this->resolveParentId($request),
         ];
 
@@ -146,6 +147,7 @@ class Category extends Model
             'canonical_url'     => $request->input('canonical_url') ?: null,
             'status'            => $request->input('status'),
             'sort_order'        => $request->input('sort_order'),
+            'discount_percent'  => $request->filled('discount_percent') ? min(100, max(0, (float) $request->input('discount_percent'))) : null,
             'category_id'       => $this->resolveParentId($request),
         ];
 
@@ -372,5 +374,67 @@ class Category extends Model
         }
 
         return asset('storage' . self::BANNER_PATH . $value);
+    }
+
+    /**
+     * Category id => parent id, cached for the whole request.
+     *
+     * @return array<int, int|null>
+     */
+    public static function parentMap(): array
+    {
+        if (! app()->bound('category.parent-map')) {
+            app()->scoped('category.parent-map', static fn (): array => self::query()
+                ->get(['id', 'category_id'])
+                ->mapWithKeys(static fn ($category) => [
+                    (int) $category->id => $category->category_id ? (int) $category->category_id : null,
+                ])
+                ->all());
+        }
+
+        return app()->make('category.parent-map');
+    }
+
+    /**
+     * Effective category discount in percent for every category.
+     *
+     * A discount set on a parent also applies to all of its children; the
+     * nearest ancestor with a discount wins, and a child can override it.
+     *
+     * @return array<int, float>
+     */
+    public static function discountMap(): array
+    {
+        if (! app()->bound('category.discount-map')) {
+            app()->scoped('category.discount-map', static function (): array {
+                $own      = self::query()->pluck('discount_percent', 'id')->all();
+                $parents  = self::parentMap();
+                $resolved = [];
+
+                $resolve = static function (int $id, int $depth = 0) use (&$resolve, &$resolved, $own, $parents): float {
+                    if (isset($resolved[$id])) {
+                        return $resolved[$id];
+                    }
+
+                    $value = isset($own[$id]) && $own[$id] !== null ? (float) $own[$id] : null;
+
+                    if ($value === null && $depth < 12 && ! empty($parents[$id])) {
+                        $value = $resolve((int) $parents[$id], $depth + 1);
+                    }
+
+                    $resolved[$id] = $value === null ? 0.0 : min(100, max(0, $value));
+
+                    return $resolved[$id];
+                };
+
+                foreach (array_keys($parents) as $id) {
+                    $resolve((int) $id);
+                }
+
+                return $resolved;
+            });
+        }
+
+        return app()->make('category.discount-map');
     }
 }

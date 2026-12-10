@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 class SettingController extends Controller
 {
-    /** Keys submitted as checkboxes â€” absent means "off". */
+    /** Keys submitted as checkboxes — absent means "off". */
     private const BOOLEAN_KEYS = [
         'notification.order_confirmation',
         'notification.admin_new_order',

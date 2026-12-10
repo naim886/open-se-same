@@ -32,6 +32,7 @@ class UpdateCategoryRequest extends FormRequest
             'canonical_url'     => ['nullable', 'url', 'max:255'],
             'status'            => ['required', 'string', 'in:' . implode(',', array_keys(\App\Models\Category::STATUS_LIST))],
             'sort_order'        => ['required', 'numeric'],
+            'discount_percent'  => ['nullable', 'numeric', 'min:0', 'max:100'],
             'parent_id'         => [
                 'nullable', 'integer', 'exists:categories,id',
                 Rule::notIn([$this->category->id]),

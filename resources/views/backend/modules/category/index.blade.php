@@ -46,7 +46,12 @@
                                     </div>
                                 @endif
                             </td>
-                            <td>{{$category->name}}</td>
+                            <td>
+                                {{$category->name}}
+                                @if($category->discount_percent)
+                                    <span class="badge bg-warning text-dark ms-1">-{{ rtrim(rtrim(number_format((float) $category->discount_percent, 2), '0'), '.') }}%</span>
+                                @endif
+                            </td>
                             <td>
                                 @if($category->parent)
                                     <span class="badge bg-secondary">{{ $category->parent->name }}</span>

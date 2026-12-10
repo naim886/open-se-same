@@ -35,6 +35,7 @@
                         <td>{{ $sale->ends_at->format('d M Y, h:ia') }}</td>
                         <td>
                             <span class="badge bg-secondary">{{ $sale->products_count }} products</span>
+                            <span class="badge bg-primary">{{ $sale->categories_count }} categories</span>
                         </td>
                         <td>
                             @php $label = $sale->statusLabel(); @endphp

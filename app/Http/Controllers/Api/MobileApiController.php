@@ -208,25 +208,37 @@ class MobileApiController extends Controller
             }
         }
 
-        $flashSale = FlashSale::running()
-            ->with(['products' => fn($q) => $q->orderBy('flash_sale_products.id')])
-            ->first();
+        $flashSale = FlashSale::runningSale();
 
         $flashSaleData = null;
         if ($flashSale) {
+            $categoryIds = $flashSale->categories
+                ->flatMap(static fn ($category) => array_merge([(int) $category->id], $category->descendantIds()))
+                ->unique()
+                ->values()
+                ->all();
+
+            $saleProducts = $flashSale->products;
+
+            if ($categoryIds !== []) {
+                $saleProducts = $saleProducts->concat(
+                    Product::where('status', Product::STATUS_ACTIVE)
+                        ->inCategories($categoryIds)
+                        ->limit(24)
+                        ->get()
+                )->unique('id')->values();
+            }
+
+            $saleProducts->loadMissing('category');
+
+            Product::applyStorePricing($saleProducts);
+
             $flashSaleData = [
                 'id'        => $flashSale->id,
-                'title'     => $flashSale->title ?? 'Flash Sale',
+                'title'     => $flashSale->name ?? 'Flash Sale',
                 'ends_at'   => $flashSale->ends_at?->toIso8601String(),
                 'starts_at' => $flashSale->starts_at?->toIso8601String(),
-                'products'  => $flashSale->products->map(function ($p) {
-                    $card                     = $this->formatProductCard($p);
-                    $card['sale_price']        = (float) $p->pivot->sale_price;
-                    $card['discount_percent']  = $p->price > 0
-                        ? round((($p->price - $p->pivot->sale_price) / $p->price) * 100)
-                        : 0;
-                    return $card;
-                })->values(),
+                'products'  => $saleProducts->map(fn ($p) => $this->formatProductCard($p))->values(),
             ];
         }
 
@@ -336,6 +348,8 @@ class MobileApiController extends Controller
 
         $paginated = $query->paginate(20);
 
+        Product::applyStorePricing($paginated);
+
         return $this->ok([
             'products' => collect($paginated->items())->map(fn($p) => $this->formatProductCard($p))->values(),
             'pagination' => [
@@ -353,9 +367,21 @@ class MobileApiController extends Controller
     // ============================================================
     public function offers(Request $request): JsonResponse
     {
+        $discountedCategoryIds = array_keys(array_filter(
+            Category::discountMap(),
+            static fn (float $percent) => $percent > 0
+        ));
+
         $query = Product::where('status', Product::STATUS_ACTIVE)
-            ->whereNotNull('sale_price')
-            ->whereColumn('sale_price', '<', 'price')
+            ->where(function ($query) use ($discountedCategoryIds) {
+                $query->where(function ($sub) {
+                    $sub->whereNotNull('sale_price')->whereColumn('sale_price', '<', 'price');
+                });
+
+                if ($discountedCategoryIds !== []) {
+                    $query->orWhereIn('category_id', $discountedCategoryIds);
+                }
+            })
             ->with(['category']);
 
         if ($request->filled('category')) {
@@ -369,6 +395,8 @@ class MobileApiController extends Controller
         $this->applyFilters($query, $request);
 
         $paginated = $query->paginate(24);
+
+        Product::applyStorePricing($paginated);
 
         $saleCategories = Category::where('status', Category::STATUS_ACTIVE)
             ->withCount(['products' => fn($q) => $q->where('status', Product::STATUS_ACTIVE)
@@ -444,7 +472,7 @@ class MobileApiController extends Controller
             return $this->error('Product not found.', 404);
         }
 
-        FlashSale::applyFlashPrice($product);
+        Product::applyStorePricing([$product]);
 
         $relatedProducts = Product::where('status', Product::STATUS_ACTIVE)
             ->where('category_id', $product->category_id)
@@ -709,7 +737,7 @@ class MobileApiController extends Controller
         $product = Product::findOrFail($request->product_id);
         $qty     = (int) $request->quantity;
 
-        FlashSale::applyFlashPrice($product);
+        Product::applyStorePricing([$product]);
 
         $price = $product->sale_price ?? $product->price;
         $dc    = Order::deliveryCost($request->delivery_location);
@@ -788,7 +816,7 @@ class MobileApiController extends Controller
                 return $this->error("Product ID {$item['product_id']} is not available.", 422);
             }
 
-            FlashSale::applyFlashPrice($product);
+            Product::applyStorePricing([$product]);
 
             $price          = (float) ($product->sale_price ?? $product->price);
             $qty            = (int) $item['quantity'];

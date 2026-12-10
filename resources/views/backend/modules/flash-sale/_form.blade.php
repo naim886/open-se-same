@@ -1,12 +1,50 @@
 {{-- Flash Sale Form Partial — used by create & edit --}}
 
+@php
+    $formCategories = \App\Models\Category::where('status', \App\Models\Category::STATUS_ACTIVE)
+        ->orderBy('name')
+        ->get(['id', 'name']);
+
+    $oldCategoryIds     = old('category_ids');
+    $oldCategoryAmounts = (array) old('category_discounts', []);
+
+    if (is_array($oldCategoryIds)) {
+        $preloadedCategories = collect($oldCategoryIds)
+            ->values()
+            ->map(fn ($id, $index) => [
+                'id'     => (int) $id,
+                'amount' => (float) ($oldCategoryAmounts[$index] ?? 0),
+            ])
+            ->filter(fn ($row) => $row['id'] > 0)
+            ->values();
+    } else {
+        $preloadedCategories = isset($flashSale)
+            ? $flashSale->categories->map(fn ($category) => [
+                'id'     => (int) $category->id,
+                'amount' => (float) $category->pivot->discount_amount,
+            ])->values()
+            : collect();
+    }
+@endphp
+
 <div class="row">
     {{-- Name --}}
-    <div class="col-lg-12 mb-4 position-relative">
+    <div class="col-lg-8 mb-4 position-relative">
         {{ html()->label('Flash Sale Name', 'name') }}
         <x-required />
         {{ html()->text('name')->placeholder('e.g., Eid Mega Flash Sale')->class('form-control')->value(old('name', $flashSale->name ?? '')) }}
         @error('name')<p class="validation-message">{{ $message }}</p>@enderror
+    </div>
+
+    {{-- Discount type --}}
+    <div class="col-lg-4 mb-4 position-relative">
+        {{ html()->label('Discount type', 'discount_type') }}
+        <select name="discount_type" id="discountType" class="form-select">
+            <option value="percent" @selected(old('discount_type', $flashSale->discount_type ?? 'percent') === 'percent')>Percentage (%)</option>
+            <option value="fixed" @selected(old('discount_type', $flashSale->discount_type ?? 'percent') === 'fixed')>Fixed amount (৳)</option>
+        </select>
+        <small class="text-muted">How the category discount amounts below are applied.</small>
+        @error('discount_type')<p class="validation-message">{{ $message }}</p>@enderror
     </div>
 
     {{-- Dates --}}
@@ -37,6 +75,28 @@
     </div>
 </div>
 
+{{-- Category Discounts ─────────────────────────────────────────────── --}}
+<div class="card mt-2 mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <strong><i class="fas fa-layer-group text-primary me-1"></i>Category Discounts</strong>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="addCategoryDiscountBtn">
+            <i class="fas fa-plus"></i> Add Category
+        </button>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-3" style="font-size:13px;">
+            Each category gets its own discount, applied to every product in it — including its child categories.
+            Discounts are combined with the product picker below, and the lowest price wins.
+        </p>
+
+        <div id="categoryDiscountRows"></div>
+
+        <div id="noCategoryDiscounts" class="text-muted" style="font-size:13px;">
+            No category discounts added yet.
+        </div>
+    </div>
+</div>
+
 {{-- Product Picker ────────────────────────────────────────────── --}}
 <div class="card mt-2 mb-4">
     <div class="card-header d-flex align-items-center justify-content-between">
@@ -51,7 +111,7 @@
                 <label class="form-label mb-1 text-muted" style="font-size:12px;"><i class="fas fa-layer-group me-1"></i>Add all products from a category</label>
                 <select id="categorySelect" class="form-select">
                     <option value="">— Select category —</option>
-                    @foreach(\App\Models\Category::where('status', \App\Models\Category::STATUS_ACTIVE)->orderBy('name')->get() as $cat)
+                    @foreach($formCategories as $cat)
                         <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                     @endforeach
                 </select>
@@ -263,6 +323,96 @@ $preloadedProducts = isset($flashSale)
     function escHtml(s) {
         return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
+})();
+</script>
+
+<script>
+/* Category discounts: one row per category, each with its own amount. */
+(function () {
+    var rowsWrap   = document.getElementById('categoryDiscountRows');
+    var emptyNote  = document.getElementById('noCategoryDiscounts');
+    var addButton  = document.getElementById('addCategoryDiscountBtn');
+    var typeSelect = document.getElementById('discountType');
+    var categories = @json($formCategories->map(fn ($c) => ['id' => (int) $c->id, 'name' => $c->name])->values());
+    var preloaded  = @json($preloadedCategories);
+
+    if (!rowsWrap || !addButton) return;
+
+    var optionsHtml = '<option value="">Select category</option>' + categories.map(function (category) {
+        return '<option value="' + category.id + '">' + String(category.name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') + '</option>';
+    }).join('');
+
+    function unitLabel() {
+        return typeSelect && typeSelect.value === 'fixed' ? '৳' : '%';
+    }
+
+    function refreshUnits() {
+        var unit = unitLabel();
+
+        rowsWrap.querySelectorAll('.category-discount-unit').forEach(function (el) {
+            el.textContent = unit;
+        });
+
+        rowsWrap.querySelectorAll('.category-discount-input').forEach(function (el) {
+            if (unit === '%') {
+                el.setAttribute('max', '100');
+            } else {
+                el.removeAttribute('max');
+            }
+        });
+    }
+
+    function refreshEmptyState() {
+        if (emptyNote) {
+            emptyNote.style.display = rowsWrap.querySelectorAll('.category-discount-row').length ? 'none' : '';
+        }
+    }
+
+    function addRow(categoryId, amount) {
+        var row = document.createElement('div');
+        row.className = 'row g-2 align-items-center mb-2 category-discount-row';
+        row.innerHTML =
+            '<div class="col">'
+            + '  <select name="category_ids[]" class="form-select">' + optionsHtml + '</select>'
+            + '</div>'
+            + '<div class="col-auto" style="width:190px;">'
+            + '  <div class="input-group">'
+            + '    <span class="input-group-text category-discount-unit">' + unitLabel() + '</span>'
+            + '    <input type="number" name="category_discounts[]" class="form-control category-discount-input" min="0" step="0.01" placeholder="Discount">'
+            + '  </div>'
+            + '</div>'
+            + '<div class="col-auto">'
+            + '  <button type="button" class="btn btn-outline-danger" title="Remove">&times;</button>'
+            + '</div>';
+
+        var select = row.querySelector('select');
+        var input  = row.querySelector('.category-discount-input');
+
+        if (categoryId) select.value = String(categoryId);
+        if (amount !== undefined && amount !== null) input.value = amount;
+
+        row.querySelector('button').addEventListener('click', function () {
+            row.remove();
+            refreshEmptyState();
+        });
+
+        rowsWrap.appendChild(row);
+        refreshUnits();
+        refreshEmptyState();
+    }
+
+    addButton.addEventListener('click', function () { addRow(); });
+
+    if (typeSelect) {
+        typeSelect.addEventListener('change', refreshUnits);
+    }
+
+    preloaded.forEach(function (category) {
+        addRow(category.id, category.amount);
+    });
+
+    refreshUnits();
+    refreshEmptyState();
 })();
 </script>
 @endpush

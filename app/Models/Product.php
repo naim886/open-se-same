@@ -97,6 +97,110 @@ class Product extends Model
         return $this->primary_photo ? self::toThumbPath($this->primary_photo) : null;
     }
 
+    /**
+     * Apply the storefront pricing to a list of products (mutates sale_price).
+     *
+     * Combines three discount sources and keeps the cheapest:
+     *  - the product's own sale_price
+     *  - the effective category discount (a parent category covers children)
+     *  - the running flash sale (product price or category discount)
+     *
+     * Accepts a paginator, a collection or a plain array so it can be called
+     * right where products are loaded.
+     */
+    public static function applyStorePricing(iterable $products): void
+    {
+        if ($products instanceof \Illuminate\Contracts\Pagination\Paginator) {
+            $products = $products->getCollection();
+        }
+
+        $categoryDiscounts = Category::discountMap();
+        $flashSale         = FlashSale::runningSale();
+
+        foreach ($products as $product) {
+            if (! $product instanceof self) {
+                continue;
+            }
+
+            $base = (float) $product->price;
+
+            if ($base <= 0) {
+                continue;
+            }
+
+            $best = ($product->sale_price !== null && (float) $product->sale_price > 0)
+                ? (float) $product->sale_price
+                : null;
+
+            $discountFromCampaign = false;
+
+            $percent = (float) ($categoryDiscounts[(int) $product->category_id] ?? 0);
+
+            if ($percent > 0) {
+                $candidate = round($base * (1 - min(100, $percent) / 100), 2);
+
+                if ($candidate > 0 && ($best === null || $candidate < $best)) {
+                    $best = $candidate;
+                    $discountFromCampaign = true;
+                }
+            }
+
+            if ($flashSale) {
+                $candidate = $flashSale->priceForProduct($product);
+
+                if ($candidate !== null && $candidate > 0 && ($best === null || $candidate < $best)) {
+                    $best = $candidate;
+                    $discountFromCampaign = true;
+                }
+            }
+
+            if ($best !== null && $best > 0 && $best < $base) {
+                $product->sale_price = $best;
+
+                // Variant products sell through their variation prices, so the
+                // campaign discount has to reach the variations as well.
+                if ($discountFromCampaign) {
+                    self::applyDiscountToLoadedVariations($product, $best / $base);
+                }
+            }
+        }
+    }
+
+    /**
+     * Scale a campaign discount onto the already-loaded variations of a
+     * variant product (never raises an existing variation sale price).
+     *
+     * @param  float  $ratio  final price / base price (e.g. 0.85 for 15% off)
+     */
+    private static function applyDiscountToLoadedVariations(self $product, float $ratio): void
+    {
+        if (! $product->relationLoaded('activeVariations')) {
+            return;
+        }
+
+        foreach ($product->activeVariations as $variation) {
+            $variationPrice = (float) $variation->price;
+
+            if ($variationPrice <= 0) {
+                continue;
+            }
+
+            $candidate = round($variationPrice * $ratio, 2);
+
+            if ($candidate <= 0 || $candidate >= $variationPrice) {
+                continue;
+            }
+
+            $current = $variation->sale_price !== null && (float) $variation->sale_price > 0
+                ? (float) $variation->sale_price
+                : null;
+
+            if ($current === null || $candidate < $current) {
+                $variation->sale_price = $candidate;
+            }
+        }
+    }
+
     final public function getProducts(array $filters = [])
     {
         $query = self::query()
@@ -757,8 +861,27 @@ class Product extends Model
             return null;
         }
 
+        // A product-level discount (own sale price or a campaign applied by
+        // applyStorePricing) must also be reflected in the variation range,
+        // even when the variations themselves were not loaded.
+        $base  = (float) $this->price;
+        $sale  = $this->sale_price !== null ? (float) $this->sale_price : null;
+        $ratio = ($sale !== null && $sale > 0 && $base > 0 && $sale < $base) ? $sale / $base : null;
+
         $prices = $variations
-            ->map(fn ($v) => (float) ($v->sale_price ?: $v->price))
+            ->map(function ($variation) use ($ratio) {
+                $price = (float) ($variation->sale_price ?: $variation->price);
+
+                if ($ratio !== null) {
+                    $scaled = round((float) $variation->price * $ratio, 2);
+
+                    if ($scaled > 0 && $scaled < $price) {
+                        $price = $scaled;
+                    }
+                }
+
+                return $price;
+            })
             ->filter()
             ->sort()
             ->values();

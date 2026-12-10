@@ -33,6 +33,7 @@ class StoreCategoryRequest extends FormRequest
             'canonical_url'     => ['nullable', 'url', 'max:255'],
             'status'            => ['required', 'string', 'in:' . implode(',', array_keys(Category::STATUS_LIST))],
             'sort_order'        => ['required', 'numeric'],
+            'discount_percent'  => ['nullable', 'numeric', 'min:0', 'max:100'],
             'parent_id'         => ['nullable', 'integer', 'exists:categories,id'],
             'icon'              => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'banner'            => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],

@@ -19,7 +19,7 @@ class FlashSaleController extends Controller
         $search = trim((string) $request->input('search', ''));
         $status = (string) $request->input('status', '');
 
-        $flashSales = FlashSale::withCount('products')
+        $flashSales = FlashSale::withCount(['products', 'categories'])
             ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
             ->when($status !== '', fn ($query) => $query->where('status', $status))
             ->orderByDesc('created_at')
@@ -58,26 +58,19 @@ class FlashSaleController extends Controller
     // ── STORE ─────────────────────────────────────────────────────
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'name'       => 'required|string|max:255',
-            'starts_at'  => 'required|date',
-            'ends_at'    => 'required|date|after:starts_at',
-            'status'     => 'required|in:0,1',
-            'product_ids'   => 'nullable|array',
-            'product_ids.*' => 'exists:products,id',
-            'sale_prices'   => 'nullable|array',
-            'sale_prices.*' => 'nullable|numeric|min:0',
-        ]);
+        $this->validateSale($request);
 
         try {
             $flashSale = FlashSale::create([
-                'name'       => $request->name,
-                'starts_at'  => $request->starts_at,
-                'ends_at'    => $request->ends_at,
-                'status'     => $request->status,
+                'name'          => $request->name,
+                'discount_type' => $request->input('discount_type') ?: 'percent',
+                'starts_at'     => $request->starts_at,
+                'ends_at'       => $request->ends_at,
+                'status'        => $request->status,
             ]);
 
             $this->syncProducts($flashSale, $request);
+            $this->syncCategories($flashSale, $request);
 
             success_alert($flashSale->name . ' created successfully.');
             return redirect()->route('flash-sale.index');
@@ -91,7 +84,7 @@ class FlashSaleController extends Controller
     // ── EDIT FORM ─────────────────────────────────────────────────
     public function edit(FlashSale $flashSale): View
     {
-        $flashSale->load(['products']);
+        $flashSale->load(['products', 'categories']);
 
         $cms_content = [
             'page_title'   => 'Edit Flash Sale',
@@ -109,26 +102,19 @@ class FlashSaleController extends Controller
     // ── UPDATE ────────────────────────────────────────────────────
     public function update(Request $request, FlashSale $flashSale): RedirectResponse
     {
-        $request->validate([
-            'name'       => 'required|string|max:255',
-            'starts_at'  => 'required|date',
-            'ends_at'    => 'required|date|after:starts_at',
-            'status'     => 'required|in:0,1',
-            'product_ids'   => 'nullable|array',
-            'product_ids.*' => 'exists:products,id',
-            'sale_prices'   => 'nullable|array',
-            'sale_prices.*' => 'nullable|numeric|min:0',
-        ]);
+        $this->validateSale($request);
 
         try {
             $flashSale->update([
-                'name'       => $request->name,
-                'starts_at'  => $request->starts_at,
-                'ends_at'    => $request->ends_at,
-                'status'     => $request->status,
+                'name'          => $request->name,
+                'discount_type' => $request->input('discount_type') ?: 'percent',
+                'starts_at'     => $request->starts_at,
+                'ends_at'       => $request->ends_at,
+                'status'        => $request->status,
             ]);
 
             $this->syncProducts($flashSale, $request);
+            $this->syncCategories($flashSale, $request);
 
             success_alert($flashSale->name . ' updated successfully.');
             return redirect()->route('flash-sale.index');
@@ -186,8 +172,11 @@ class FlashSaleController extends Controller
             return response()->json([]);
         }
 
+        $category   = Category::find($categoryId);
+        $scopeIds   = $category ? array_merge([$categoryId], $category->descendantIds()) : [$categoryId];
+
         $products = Product::where('status', Product::STATUS_ACTIVE)
-            ->where('category_id', $categoryId)
+            ->inCategories($scopeIds)
             ->when($excludeIds, fn($q) => $q->whereNotIn('id', $excludeIds))
             ->select('id', 'name', 'price', 'sale_price', 'primary_photo')
             ->orderBy('name')
@@ -203,7 +192,52 @@ class FlashSaleController extends Controller
         return response()->json($products);
     }
 
-    // ── Private: sync pivot ───────────────────────────────────────
+    // ── Private: validation ──────────────────────────────────────────────
+    private function validateSale(Request $request): void
+    {
+        $request->validate([
+            'name'                 => 'required|string|max:255',
+            'discount_type'        => 'nullable|in:percent,fixed',
+            'starts_at'            => 'required|date',
+            'ends_at'              => 'required|date|after:starts_at',
+            'status'               => 'required|in:0,1',
+            'product_ids'          => 'nullable|array',
+            'product_ids.*'        => 'exists:products,id',
+            'sale_prices'          => 'nullable|array',
+            'sale_prices.*'        => 'nullable|numeric|min:0',
+            'category_ids'         => 'nullable|array',
+            'category_ids.*'       => 'exists:categories,id',
+            'category_discounts'   => 'nullable|array',
+            'category_discounts.*' => 'nullable|numeric|min:0',
+        ]);
+    }
+
+    // ── Private: category discounts ──────────────────────────────────────
+    private function syncCategories(FlashSale $flashSale, Request $request): void
+    {
+        $categoryIds = (array) $request->input('category_ids', []);
+        $discounts   = (array) $request->input('category_discounts', []);
+
+        $sync = [];
+
+        foreach ($categoryIds as $idx => $categoryId) {
+            $categoryId = (int) $categoryId;
+            $amount     = (float) ($discounts[$idx] ?? 0);
+
+            if ($categoryId <= 0 || $amount <= 0) {
+                continue;
+            }
+
+            if (($request->input('discount_type') ?: 'percent') === 'percent') {
+                $amount = min(100, $amount);
+            }
+
+            $sync[$categoryId] = ['discount_amount' => round($amount, 2)];
+        }
+
+        $flashSale->categories()->sync($sync);
+    }
+
     private function syncProducts(FlashSale $flashSale, Request $request): void
     {
         $productIds  = array_filter((array) $request->input('product_ids', []));

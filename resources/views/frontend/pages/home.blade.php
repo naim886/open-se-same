@@ -192,7 +192,7 @@ if ($schemaProducts->isNotEmpty()) {
                 .flash-cd-sep { font-size:1.4rem; font-weight:800; color:#ffd032; margin-bottom:14px; }
                 .flash-sale-badge { display:inline-flex; align-items:center; gap:6px; background:var(--primary-dark); color:#fff; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; letter-spacing:0.5px; border:1px solid rgba(255,255,255,0.3); animation:flashPulse 1.4s ease-in-out infinite; }
                 @keyframes flashPulse { 0%,100%{opacity:1} 50%{opacity:.7} }
-                .flash-view-all { color:#fff; font-size:13px; font-weight:600; text-decoration:none; border:1px solid rgba(255,255,255,0.45); padding:6px 16px; border-radius:20px; transition:all .2s; }
+                .flash-view-all, .flash-view-all:visited, .flash-view-all:active { color:#fff; font-size:13px; font-weight:600; text-decoration:none; border:1px solid rgba(255,255,255,0.45); padding:6px 16px; border-radius:20px; transition:all .2s; }
                 .flash-view-all:hover { background:rgba(255,255,255,0.18); color:#fff; }
             </style>
             <div class="container">
@@ -214,12 +214,11 @@ if ($schemaProducts->isNotEmpty()) {
                             <div class="flash-cd-sep">:</div>
                             <div class="flash-cd-box"><span class="flash-cd-val" id="fcd-s">00</span><span class="flash-cd-lbl">SEC</span></div>
                         </div>
-                        <a href="{{ route('shop.offer') }}" class="flash-view-all">View All <i class="fas fa-arrow-right"></i></a>
+                        <a href="{{ route('shop.flash-sale') }}" class="flash-view-all">View All <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
                 <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3">
                     @foreach($block['flashSale']->products->take(10) as $product)
-                        @php $product->sale_price = $product->pivot->sale_price ?? $product->sale_price; @endphp
                         @include('frontend.components.product-card', ['product' => $product])
                     @endforeach
                 </div>

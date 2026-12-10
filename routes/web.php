@@ -89,6 +89,7 @@ Route::prefix('/')->name('shop.')->group(function () {
     Route::get('/',                [ShopController::class, 'home'])->name('home');
     Route::get('/products',        [ShopController::class, 'products'])->name('products');
     Route::get('/offer',           [ShopController::class, 'offer'])->name('offer');
+    Route::get('/flash-sale',      [ShopController::class, 'flashSale'])->name('flash-sale');
     Route::get('/search',          [ShopController::class, 'search'])->name('search');
     Route::get('/category/{slug}', [ShopController::class, 'category'])->name('category');
     Route::get('/brand/{slug}',    [ShopController::class, 'brand'])->name('brand');

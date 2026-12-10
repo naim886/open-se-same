@@ -2,8 +2,8 @@
 
 @php
     $seoTitle = $category
-        ? \App\Support\Seo::title($category->meta_title, $category->name . ' â€“ Buy Online in Bangladesh | OpenSesame BD')
-        : 'All Products â€“ OpenSesame BD';
+        ? \App\Support\Seo::title($category->meta_title, $category->name . ' – Buy Online in Bangladesh | OpenSesame BD')
+        : 'All Products – OpenSesame BD';
 
     $seoDescription = $category
         ? \App\Support\Seo::description(
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     @if(request('q'))
-    // â”€â”€ Meta Pixel + GA4: Search â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Meta Pixel + GA4: Search ─────────────────────────────────────
     if (typeof ocTrack === 'function') {
         ocTrack('Search', {
             search_string: {!! json_encode(request('q')) !!}

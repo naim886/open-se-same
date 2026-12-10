@@ -49,10 +49,6 @@
 
     <link rel="icon" type="image/x-icon" href="{{ asset('images/favicon.png') }}">
 
-    <!-- DNS prefetch for remaining CDNs (Font Awesome) -->
-    <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
     <!-- Poppins: self-hosted latin subsets (no third-party round-trip) -->
     <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/poppins/poppins-400.woff2') }}" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/poppins/poppins-600.woff2') }}" crossorigin>
@@ -62,12 +58,9 @@
     <!-- Bootstrap 5 (critical: grid/utilities for the header; self-hosted) -->
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
 
-    <!-- Font Awesome (deferred â€” icons not needed for initial paint) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print"
-          onload="this.media='all'">
-    <noscript>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    </noscript>
+    <!-- Font Awesome 6.5.1 (self-hosted: icons never depend on a CDN) -->
+    <link rel="preload" as="style" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
 
     <!-- Shop CSS: inlined (~48 KB raw / ~10 KB gzipped). Removes a render-blocking
          round-trip and prevents late style recalcs from shifting the layout. -->
@@ -78,11 +71,11 @@
     @endphp
     <style>{!! @file_get_contents($shopCssFile) !!}</style>
 
-    {{-- â•â•â• CRITICAL CSS (above-the-fold) â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    {{-- ═══ CRITICAL CSS (above-the-fold) ═════════════════════════════════
          Covers header + category nav + hero so the page renders correctly
          before shop.css arrives. Keep in sync with shop.css if those
          selectors ever change.
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
+    ══════════════════════════════════════════════════════════════════════ --}}
     <style>
         /* Metric-matched local fallback: identical vertical metrics to Poppins so
            text laid out before the web font arrives does not reflow afterwards. */
@@ -612,7 +605,7 @@
             }
         }
 
-        /* â”€â”€ Mobile navigation drawer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        /* ── Mobile navigation drawer ─────────────────────────────── */
         .mobile-nav-offcanvas {
             max-width: 320px
         }
@@ -724,7 +717,7 @@
             transform: rotate(180deg)
         }
 
-        /* â”€â”€ Filter accordion + variation filters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        /* ── Filter accordion + variation filters ─────────────────── */
         .filter-accordion {
             margin-bottom: 6px
         }
@@ -860,7 +853,7 @@
             accent-color: var(--primary-dark, #005138)
         }
 
-        /* â”€â”€ Category / brand page header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        /* ── Category / brand page header ─────────────────────────── */
         .shop-page-header {
             background: #fff;
             padding-bottom: 18px
@@ -907,7 +900,7 @@
             color: #6B7C76
         }
 
-        /* â”€â”€ Homepage category block banner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        /* ── Homepage category block banner ───────────────────────── */
         .home-category-banner {
             display: block;
             margin-bottom: 20px;
@@ -921,7 +914,7 @@
             display: block
         }
 
-        /* â”€â”€ Product detail brand chip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        /* ── Product detail brand chip ────────────────────────────── */
         .product-brand-chip {
             display: inline-flex;
             align-items: center;
@@ -1053,7 +1046,7 @@
 
     @yield('extra_css')
 
-    {{-- â”€â”€ Schema.org JSON-LD (sitewide: Organization + WebSite) â”€â”€â”€â”€â”€â”€â”€â”€â”€ --}}
+    {{-- ── Schema.org JSON-LD (sitewide: Organization + WebSite) ───────── --}}
     @php
         use Spatie\SchemaOrg\Schema;
         echo Schema::organization()
@@ -1482,7 +1475,7 @@
 
     <div class="footer-bottom">
         <div class="container">
-            <p class="footer-copyright">Â© {{ date('Y') }} <strong>OPEN SESAME.COM LIMITED</strong>. All rights reserved.</p>
+            <p class="footer-copyright">© {{ date('Y') }} <strong>OPEN SESAME.COM LIMITED</strong>. All rights reserved.</p>
         </div>
     </div>
 </footer>
@@ -1536,14 +1529,14 @@
     </div>
 </div>
 
-<!-- Scripts (self-hosted â€” no CDN round-trip) -->
+<!-- Scripts (self-hosted — no CDN round-trip) -->
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 
 <script>
-    // â”€â”€â”€ Cart count badge â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Cart count badge ───────────────────────────────────────────
     var cartCountEl = document.getElementById('cart-count');
 
-    // â”€â”€â”€ Flash message auto-hide â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Flash message auto-hide ────────────────────────────────────
     setTimeout(function () {
         ['flash-success', 'flash-error'].forEach(function (id) {
             var el = document.getElementById(id);
@@ -1556,7 +1549,7 @@
         });
     }, 4000);
 
-    // â”€â”€â”€ Mobile navigation drawer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Mobile navigation drawer ───────────────────────────────────
     // The drawer itself is a Bootstrap offcanvas; these handlers only expand
     // its collapsible category / brand groups.
     document.addEventListener('click', function (event) {
@@ -1572,7 +1565,7 @@
             }
         }
 
-        // â”€â”€â”€ Shop filter accordions (sidebar + mobile drawer) â”€â”€â”€â”€â”€â”€â”€
+        // ─── Shop filter accordions (sidebar + mobile drawer) ───────
         var categoryToggle = event.target.closest('.filter-category-toggle');
 
         if (categoryToggle) {
@@ -1607,7 +1600,7 @@
         }
     });
 
-    // â”€â”€â”€ Scroll to top â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Scroll to top ──────────────────────────────────────────────
     var scrollTopBtn = document.getElementById('scrollTop');
     if (scrollTopBtn) {
         window.addEventListener('scroll', function () {
@@ -1618,7 +1611,7 @@
         });
     }
 
-    // â”€â”€â”€ Show toast notification â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Show toast notification ────────────────────────────────────
     function showToast(msg, type) {
         type = type || 'success';
         var toast = document.createElement('div');
@@ -1634,7 +1627,7 @@
         }, 3000);
     }
 
-    // â”€â”€â”€ Add-to-cart success popup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Add-to-cart success popup ──────────────────────────────────
     function showCartAddedPopup(data) {
         data = data || {};
 
@@ -1663,7 +1656,7 @@
         }
     }
 
-    // â”€â”€â”€ Add to cart via AJAX â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Add to cart via AJAX ────────────────────────────────────────
     function addToCart(productId, qty) {
         qty = qty || 1;
         var csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -1686,7 +1679,7 @@
                 if (data.success) {
                     if (cartCountEl) cartCountEl.textContent = data.cart_count;
                     showCartAddedPopup(data);
-                    // â”€â”€ Meta Pixel + GA4: AddToCart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                    // ── Meta Pixel + GA4: AddToCart ──────────────────────
                     if (typeof ocTrack === 'function') {
                         ocTrack('AddToCart', {
                             content_ids:  [data.atc_content_id || productId],

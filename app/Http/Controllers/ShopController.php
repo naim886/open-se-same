@@ -96,6 +96,37 @@ class ShopController extends Controller
 
         $homePageContent = SiteContent::get('home_page');
 
+        // Apply category discounts + the running flash sale to every product
+        // shown on the homepage (flash, top selling, new, category blocks).
+        foreach ($blocks as &$block) {
+            if (! empty($block['products'])) {
+                Product::applyStorePricing($block['products']);
+            }
+
+            if (! empty($block['flashSale'])) {
+                $saleProducts = $block['flashSale']->products;
+
+                Product::applyStorePricing($saleProducts);
+
+                // Biggest discount first on the homepage strip too.
+                $saleProducts = $saleProducts
+                    ->sortByDesc(static function (Product $product) {
+                        $price = (float) $product->price;
+                        $sale  = (float) ($product->sale_price ?? 0);
+
+                        if ($price <= 0 || $sale <= 0 || $sale >= $price) {
+                            return 0.0;
+                        }
+
+                        return ($price - $sale) / $price;
+                    })
+                    ->values();
+
+                $block['flashSale']->setRelation('products', $saleProducts);
+            }
+        }
+        unset($block);
+
         return view('frontend.pages.home', compact('blocks', 'homePageContent', 'treasureBlock'));
     }
 
@@ -120,13 +151,41 @@ class ShopController extends Controller
                     : ['type' => $section->type, 'title' => $section->title, 'banners' => $banners];
 
             case HomepageSection::TYPE_FLASH_SALE:
-                $flashSale = FlashSale::running()
-                    ->with(['products' => fn ($q) => $q->with(['photos'])->orderBy('flash_sale_products.id')])
-                    ->first();
+                $flashSale = FlashSale::runningSale();
 
-                return $flashSale
-                    ? ['type' => $section->type, 'title' => $section->title, 'flashSale' => $flashSale]
-                    : null;
+                if (! $flashSale) {
+                    return null;
+                }
+
+                $categoryIds = $flashSale->categories
+                    ->flatMap(static fn ($category) => array_merge(
+                        [(int) $category->id],
+                        $category->descendantIds()
+                    ))
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                $products = $flashSale->products
+                    ->loadMissing(['photos', 'category']);
+
+                if ($categoryIds !== []) {
+                    $categoryProducts = Product::where('status', Product::STATUS_ACTIVE)
+                        ->inCategories($categoryIds)
+                        ->with(['photos', 'category'])
+                        ->orderByDesc('created_at')
+                        ->get();
+
+                    $products = $products->concat($categoryProducts)->unique('id')->values();
+                }
+
+                if ($products->isEmpty()) {
+                    return null;
+                }
+
+                $flashSale->setRelation('products', $products);
+
+                return ['type' => $section->type, 'title' => $section->title, 'flashSale' => $flashSale];
 
             case HomepageSection::TYPE_TOP_SELLING:
                 $products = TopSellingProduct::active()
@@ -197,9 +256,23 @@ class ShopController extends Controller
     // ============================================================
     public function offer(Request $request): View
     {
+        // Products reduced by a parent/child category discount must show up
+        // here too, not only products with a stored sale_price.
+        $discountedCategoryIds = array_keys(array_filter(
+            Category::discountMap(),
+            static fn (float $percent) => $percent > 0
+        ));
+
         $query = Product::where('status', Product::STATUS_ACTIVE)
-            ->whereNotNull('sale_price')
-            ->whereColumn('sale_price', '<', 'price')
+            ->where(function ($query) use ($discountedCategoryIds) {
+                $query->where(function ($sub) {
+                    $sub->whereNotNull('sale_price')->whereColumn('sale_price', '<', 'price');
+                });
+
+                if ($discountedCategoryIds !== []) {
+                    $query->orWhereIn('category_id', $discountedCategoryIds);
+                }
+            })
             ->with(['category', 'photos']);
 
         if ($request->filled('category')) {
@@ -224,7 +297,82 @@ class ShopController extends Controller
 
         $flashSale = \App\Models\FlashSale::running()->first();
 
+        Product::applyStorePricing($products);
+
         return view('frontend.pages.offer', compact('products', 'allCategories', 'flashSale'));
+    }
+
+    // ============================================================
+    // FLASH SALE PAGE (public)
+    // ============================================================
+    public function flashSale(Request $request): View
+    {
+        $flashSale = FlashSale::running()
+            ->with(['products', 'categories'])
+            ->first();
+
+        if (! $flashSale) {
+            $products = new \Illuminate\Pagination\LengthAwarePaginator(
+                [],
+                0,
+                24,
+                1,
+                ['path' => \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPath()]
+            );
+
+            return view('frontend.pages.flash-sale', compact('flashSale', 'products'));
+        }
+
+        $categoryIds = $flashSale->categories
+            ->flatMap(static fn ($category) => array_merge([(int) $category->id], $category->descendantIds()))
+            ->unique()
+            ->values()
+            ->all();
+
+        $productIds = $flashSale->products->pluck('id')->map(static fn ($id) => (int) $id)->all();
+
+        $saleProducts = Product::query()
+            ->where('status', Product::STATUS_ACTIVE)
+            ->where(function ($query) use ($productIds, $categoryIds) {
+                $query->whereIn('id', $productIds);
+
+                if ($categoryIds !== []) {
+                    $query->orWhereIn('category_id', $categoryIds);
+                }
+            })
+            ->with(['category', 'photos', 'activeVariations'])
+            ->get();
+
+        Product::applyStorePricing($saleProducts);
+
+        // Biggest discount first, undiscounted products last.
+        $saleProducts = $saleProducts
+            ->sortByDesc(static function (Product $product) {
+                $price = (float) $product->price;
+                $sale  = (float) ($product->sale_price ?? 0);
+
+                if ($price <= 0 || $sale <= 0 || $sale >= $price) {
+                    return 0.0;
+                }
+
+                return ($price - $sale) / $price;
+            })
+            ->values();
+
+        $perPage = 24;
+        $page    = \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPage();
+
+        $products = new \Illuminate\Pagination\LengthAwarePaginator(
+            $saleProducts->forPage($page, $perPage)->values(),
+            $saleProducts->count(),
+            $perPage,
+            $page,
+            ['path' => \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPath()]
+        );
+
+        $products->withQueryString();
+
+        return view('frontend.pages.flash-sale', compact('flashSale', 'products'));
     }
 
     // ============================================================
@@ -348,6 +496,11 @@ class ShopController extends Controller
 
         $listProducts = $data['products'] ?? collect();
 
+        // Apply category discounts / running flash sale before analytics maps read prices.
+        if ($listProducts->isNotEmpty()) {
+            Product::applyStorePricing($listProducts);
+        }
+
         $data['gaListItems'] = collect(method_exists($listProducts, 'items') ? $listProducts->items() : $listProducts)
             ->map(fn ($product) => [
                 'item_id'   => (string) $product->id,
@@ -470,7 +623,7 @@ class ShopController extends Controller
             ->where('status', Product::STATUS_ACTIVE)
             ->firstOrFail();
 
-        FlashSale::applyFlashPrice($product);
+        Product::applyStorePricing([$product]);
 
         // ── CAPI: ViewContent ─────────────────────────────────────
         $vcEventId = Str::uuid()->toString();
@@ -497,9 +650,11 @@ class ShopController extends Controller
         $relatedProducts = Product::where('status', Product::STATUS_ACTIVE)
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
-            ->with(['photos'])
+            ->with(['photos', 'category'])
             ->limit(5)
             ->get();
+
+        Product::applyStorePricing($relatedProducts);
 
         $deliveryInfo = SiteContent::get('delivery_policy');
         $returnInfo   = SiteContent::get('return_policy');
@@ -517,7 +672,7 @@ class ShopController extends Controller
             ->where('status', Product::STATUS_ACTIVE)
             ->firstOrFail();
 
-        FlashSale::applyFlashPrice($product);
+        Product::applyStorePricing([$product]);
 
         // ── CAPI: InitiateCheckout ────────────────────────────────
         $icEventId = Str::uuid()->toString();
@@ -573,7 +728,7 @@ class ShopController extends Controller
 
         $product = Product::findOrFail($request->product_id);
         $qty     = (int) $request->quantity;
-        FlashSale::applyFlashPrice($product);
+        Product::applyStorePricing([$product]);
         $price   = $product->sale_price ?? $product->price;
 
         $variation = null;
@@ -581,7 +736,7 @@ class ShopController extends Controller
             $variation = ProductVariation::with('variationAttributes.attributeName', 'variationAttributes.attributeValue')
                 ->find($request->variation_id);
             if ($variation) {
-                $price = $variation->sale_price ?: $variation->price;
+                $price = $this->priceWithProductDiscount($product, (float) $variation->price, $variation->sale_price);
             }
         }
         $dc      = Order::deliveryCost($request->delivery_location);
@@ -1166,7 +1321,7 @@ class ShopController extends Controller
         $product = Product::findOrFail($request->product_id);
         $qty     = (int) ($request->quantity ?? 1);
 
-        FlashSale::applyFlashPrice($product);
+        Product::applyStorePricing([$product]);
 
         // Resolve variation
         $variation    = null;
@@ -1184,8 +1339,11 @@ class ShopController extends Controller
         }
 
         // Use variation price if available, otherwise product price
-        $effectivePrice    = $variation?->price       ?? $product->price;
-        $effectiveSalePrice = $variation?->sale_price ?? ($product->sale_price ?? null);
+        $effectivePrice = (float) ($variation?->price ?? $product->price);
+
+        $effectiveSalePrice = $variation
+            ? $this->priceWithProductDiscount($product, $effectivePrice, $variation->sale_price)
+            : ($product->sale_price ?? null);
 
         $cart = session('cart', []);
 
@@ -1392,6 +1550,28 @@ class ShopController extends Controller
             ->get();
 
         return view('frontend.pages.page-detail', compact('page', 'relatedPages'));
+    }
+
+    /**
+     * Variation price with the product-wide campaign discount applied.
+     *
+     * Variation-specific sale prices win; otherwise the product discount ratio
+     * (category discount / flash sale) is scaled onto the variation price.
+     */
+    private function priceWithProductDiscount(Product $product, float $price, ?float $ownSalePrice): float
+    {
+        if ($ownSalePrice !== null && $ownSalePrice > 0 && $ownSalePrice < $price) {
+            return (float) $ownSalePrice;
+        }
+
+        $base = (float) $product->price;
+        $sale = (float) ($product->sale_price ?? 0);
+
+        if ($price > 0 && $base > 0 && $sale > 0 && $sale < $base) {
+            return round($price * ($sale / $base), 2);
+        }
+
+        return $price;
     }
 
     // ============================================================

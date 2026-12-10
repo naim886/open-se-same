@@ -3,7 +3,7 @@
 @php
     $seoProductTitle = \App\Support\Seo::title(
         $product->meta_title,
-        $product->name . ' â€“ Price in Bangladesh | OpenSesame BD'
+        $product->name . ' – Price in Bangladesh | OpenSesame BD'
     );
 
     $seoProductDescription = \App\Support\Seo::description(
@@ -28,7 +28,7 @@
 <style>
 .gallery-thumb-active { border-color: var(--primary) !important; }
 
-/* â”€â”€ Variation Option Buttons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Variation Option Buttons ─────────────────────── */
 .var-option-btn {
     padding: 6px 16px;
     border: 1.5px solid #ccc;
@@ -55,7 +55,7 @@
     text-decoration: line-through;
 }
 
-/* â”€â”€ Share Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Share Section ─────────────────────────────────── */
 .share-section {
     padding: 16px 0 4px;
     border-top: 1px solid var(--border);
@@ -105,7 +105,7 @@
     color: var(--text-muted);
     white-space: nowrap;
 }
-/* â”€â”€ Key Benefits â”€â”€ */
+/* ── Key Benefits ── */
 .key-benefits-section {
     background: rgba(0,81,56,0.04);
     border: 1px solid rgba(0,81,56,0.14);
@@ -146,7 +146,7 @@
     font-size: 11px;
     flex-shrink: 0;
 }
-/* â”€â”€ Minimal Chat Row â”€â”€ */
+/* ── Minimal Chat Row ── */
 .chat-mini-row {
     display: flex;
     align-items: center;
@@ -182,7 +182,9 @@
 @section('schema')
 @php
 use Spatie\SchemaOrg\Schema;
-$schemaPrice = (float)($product->sale_price ?? $product->price ?? 0);
+$schemaPrice = $product->isVariantProduct() && ($range = $product->priceRange)
+    ? (float) $range['min']
+    : (float) ($product->sale_price ?? $product->price ?? 0);
 $schemaUrl   = \App\Support\Seo::canonical($product->canonical_url);
 
 $schemaImages = collect([$product->primary_photo])
@@ -229,6 +231,39 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
 
 @section('content')
 
+@php
+    // Pricing summary shared by the image badge and the price block.
+    $isVariantProduct = $product->isVariantProduct();
+    $variationRange   = $isVariantProduct ? $product->priceRange : null;
+
+    $variantOriginalMin = null;
+    $variantOriginalMax = null;
+
+    if ($isVariantProduct) {
+        $variantPrices = ($product->relationLoaded('activeVariations')
+                ? $product->activeVariations->pluck('price')
+                : $product->variations()->where('status', 1)->pluck('price'))
+            ->map(static fn ($price) => (float) $price)
+            ->filter()
+            ->sort()
+            ->values();
+
+        $variantOriginalMin = $variantPrices->first();
+        $variantOriginalMax = $variantPrices->last();
+    }
+
+    $hasDiscount = false;
+    $discountPct = null;
+
+    if ($isVariantProduct && $variationRange && $variantOriginalMin && $variationRange['min'] < $variantOriginalMin) {
+        $hasDiscount = true;
+        $discountPct = (int) round((1 - $variationRange['min'] / $variantOriginalMin) * 100);
+    } elseif (! $isVariantProduct && $product->sale_price && $product->price > $product->sale_price) {
+        $hasDiscount = true;
+        $discountPct = (int) round((($product->price - $product->sale_price) / $product->price) * 100);
+    }
+@endphp
+
 <!-- Breadcrumb -->
 <div class="shop-breadcrumb">
     <div class="container">
@@ -271,9 +306,8 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                         </div>
                     @endif
 
-                    @if($product->sale_price && $product->price > $product->sale_price)
-                        @php $disc = round((($product->price - $product->sale_price) / $product->price) * 100); @endphp
-                        <span class="product-discount-badge" style="font-size:14px; padding:5px 12px;">-{{ $disc }}% OFF</span>
+                    @if($hasDiscount)
+                        <span class="product-discount-badge" style="font-size:14px; padding:5px 12px;">-{{ $discountPct }}% OFF</span>
                     @endif
                 </div>
 
@@ -320,17 +354,24 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
 
                 <!-- Price -->
                 <div class="d-flex align-items-center gap-2 mb-3 flex-wrap" id="priceContainer">
-                    @if($product->isVariantProduct() && ($priceRange = $product->priceRange))
-                        @if($priceRange['min'] == $priceRange['max'])
-                            <span class="product-detail-price">à§³{{ number_format($priceRange['min'], 0) }}</span>
+                    @if($isVariantProduct && $variationRange)
+                        @if($variationRange['min'] == $variationRange['max'])
+                            <span class="product-detail-price">৳{{ number_format($variationRange['min'], 0) }}</span>
                         @else
-                            <span class="product-detail-price">à§³{{ number_format($priceRange['min'], 0) }}â€“{{ number_format($priceRange['max'], 0) }}</span>
+                            <span class="product-detail-price">৳{{ number_format($variationRange['min'], 0) }}–{{ number_format($variationRange['max'], 0) }}</span>
+                        @endif
+
+                        @if($hasDiscount)
+                            <span class="product-detail-original-price">
+                                ৳{{ number_format($variantOriginalMin, 0) }}@if($variantOriginalMax > $variantOriginalMin)–{{ number_format($variantOriginalMax, 0) }}@endif
+                            </span>
+                            <span class="product-detail-discount">{{ $discountPct }}% Savings</span>
                         @endif
                     @else
-                        <span class="product-detail-price">à§³{{ number_format($product->sale_price ?? $product->price, 0) }}</span>
-                        @if(isset($disc) && $product->sale_price && $product->price > $product->sale_price)
-                            <span class="product-detail-original-price">à§³{{ number_format($product->price, 0) }}</span>
-                            <span class="product-detail-discount">{{ $disc }}% Savings</span>
+                        <span class="product-detail-price">৳{{ number_format($product->sale_price ?? $product->price, 0) }}</span>
+                        @if($hasDiscount)
+                            <span class="product-detail-original-price">৳{{ number_format($product->price, 0) }}</span>
+                            <span class="product-detail-discount">{{ $discountPct }}% Savings</span>
                         @endif
                     @endif
                 </div>
@@ -415,7 +456,7 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                 <div class="mb-3">
                     <label class="fw-bold d-block mb-2" style="font-size:14px;">Quantity:</label>
                     <div class="qty-control">
-                        <button class="qty-btn" onclick="changeQty(-1)" type="button">âˆ’</button>
+                        <button class="qty-btn" onclick="changeQty(-1)" type="button">−</button>
                         <input type="number" id="productQty" class="qty-input" value="1" min="1"
                                max="{{ ($product->stock !== null && $product->stock > 0) ? $product->stock : 99 }}">
                         <button class="qty-btn" onclick="changeQty(1)" type="button">+</button>
@@ -466,14 +507,14 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                         <i class="fas fa-location-dot"></i>
                         <div>
                             <strong>Inside Dhaka</strong>
-                            <span>à§³70 Â· 1â€“2 days</span>
+                            <span>৳70 · 1–2 days</span>
                         </div>
                     </div>
                     <div class="product-delivery-item">
                         <i class="fas fa-truck-fast"></i>
                         <div>
                             <strong>Outside Dhaka</strong>
-                            <span>à§³120 Â· 2â€“5 days</span>
+                            <span>৳120 · 2–5 days</span>
                         </div>
                     </div>
                     <div class="product-delivery-item">
@@ -597,15 +638,15 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                                 <div class="col-md-6">
                                     <h6 class="fw-bold mb-3"><i class="fas fa-truck" style="color:var(--primary);"></i> Delivery Charges</h6>
                                     <table class="table table-sm mb-0">
-                                        <tr><td>Inside Dhaka</td><td><strong>à§³70</strong></td></tr>
-                                        <tr><td>Outside Dhaka</td><td><strong>à§³120</strong></td></tr>
+                                        <tr><td>Inside Dhaka</td><td><strong>৳70</strong></td></tr>
+                                        <tr><td>Outside Dhaka</td><td><strong>৳120</strong></td></tr>
                                     </table>
                                 </div>
                                 <div class="col-md-6">
                                     <h6 class="fw-bold mb-3"><i class="fas fa-clock" style="color:var(--primary);"></i> Delivery Time</h6>
                                     <ul style="padding-left:18px; line-height:2.2; margin:0;">
-                                        <li>Inside Dhaka: 1â€“2 business days</li>
-                                        <li>Outside Dhaka: 2â€“5 business days</li>
+                                        <li>Inside Dhaka: 1–2 business days</li>
+                                        <li>Outside Dhaka: 2–5 business days</li>
                                         <li>Counted from order confirmation</li>
                                     </ul>
                                 </div>
@@ -635,7 +676,7 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                                         <li>Contact us with your order number to initiate a return</li>
                                         <li>Send a clear photo of the product issue</li>
                                         <li>We will confirm eligibility and guide you through the process</li>
-                                        <li>Refund/exchange is processed within <strong>3â€“5 business days</strong></li>
+                                        <li>Refund/exchange is processed within <strong>3–5 business days</strong></li>
                                     </ol>
                                 </div>
                             </div>
@@ -715,7 +756,7 @@ function changeMainImg(el, src) {
     if (el) el.classList.add('gallery-thumb-active');
 }
 
-/* â”€â”€ Product image zoom: hover magnifier on desktop, tap-to-enlarge everywhere â”€â”€ */
+/* ── Product image zoom: hover magnifier on desktop, tap-to-enlarge everywhere ── */
 (function () {
     var img = document.getElementById('mainProductImg');
     var wrap = document.getElementById('productZoomWrap');
@@ -802,7 +843,7 @@ function addToCartWithQty(productId) {
     addToCart(productId, qty);
 }
 
-// â”€â”€ Product Variation System â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Product Variation System ──────────────────────────────────────────
 @if($product->isVariantProduct() && $product->activeVariations->count() > 0)
 (function () {
     var variations = @json($product->activeVariations->map->toFrontendArray()->values());
@@ -818,7 +859,7 @@ function addToCartWithQty(productId) {
         }) || null;
     }
 
-    // Partial match â€” every currently-selected attr must match the variation
+    // Partial match — every currently-selected attr must match the variation
     // Used for image swapping before all attributes are chosen
     function findPartialMatch() {
         var keys = Object.keys(selectedAttrs);
@@ -836,25 +877,25 @@ function addToCartWithQty(productId) {
     function updateUI() {
         var matched = findMatchingVariation();
 
-        // â”€â”€ Price display â”€â”€
+        // ── Price display ──
         var $priceEl = document.getElementById('priceContainer');
         if ($priceEl) {
             var priceHtml;
             if (matched) {
                 if (matched.sale_price && matched.sale_price < matched.price) {
                     var disc = Math.round((1 - matched.sale_price / matched.price) * 100);
-                    priceHtml = '<span class="product-detail-original-price me-2">à§³' + matched.price.toLocaleString('en-BD') + '</span>' +
-                                '<span class="product-detail-price">à§³' + matched.sale_price.toLocaleString('en-BD') + '</span>' +
+                    priceHtml = '<span class="product-detail-original-price me-2">৳' + matched.price.toLocaleString('en-BD') + '</span>' +
+                                '<span class="product-detail-price">৳' + matched.sale_price.toLocaleString('en-BD') + '</span>' +
                                 '<span class="product-detail-discount ms-2">' + disc + '% Savings</span>';
                 } else {
-                    priceHtml = '<span class="product-detail-price">à§³' + matched.price.toLocaleString('en-BD') + '</span>';
+                    priceHtml = '<span class="product-detail-price">৳' + matched.price.toLocaleString('en-BD') + '</span>';
                 }
                 $priceEl.innerHTML = priceHtml;
             }
-            // If no full match yet, keep the range display â€” don't overwrite
+            // If no full match yet, keep the range display — don't overwrite
         }
 
-        // â”€â”€ Image swap (uses partial match so Color-only selection still swaps) â”€â”€
+        // ── Image swap (uses partial match so Color-only selection still swaps) ──
         var imageSource = (matched && matched.image_url) ? matched : findPartialMatch();
         if (imageSource && imageSource.image_url) {
             var mainImg = document.getElementById('mainProductImg');
@@ -864,7 +905,7 @@ function addToCartWithQty(productId) {
             });
         }
 
-        // â”€â”€ Stock â”€â”€
+        // ── Stock ──
         var $stockDiv = document.getElementById('stockDisplay');
         if ($stockDiv && matched) {
             var stockHtml = matched.stock > 0
@@ -873,11 +914,11 @@ function addToCartWithQty(productId) {
             $stockDiv.innerHTML = stockHtml;
         }
 
-        // â”€â”€ Hidden variation ID â”€â”€
+        // ── Hidden variation ID ──
         var $hiddenVar = document.getElementById('selectedVariationId');
         if ($hiddenVar) $hiddenVar.value = matched ? matched.id : '';
 
-        // â”€â”€ Selection message â”€â”€
+        // ── Selection message ──
         var $msg = document.getElementById('varSelectionMsg');
         if ($msg) {
             var totalAttrs = document.querySelectorAll('.var-attr-group').length;
@@ -891,7 +932,7 @@ function addToCartWithQty(productId) {
             }
         }
 
-        // â”€â”€ Add to cart button â”€â”€
+        // ── Add to cart button ──
         var $btn = document.getElementById('addToCartBtn');
         if ($btn) {
             var totalAttrCount = document.querySelectorAll('.var-attr-group').length;
@@ -928,7 +969,7 @@ function addToCartWithQty(productId) {
         updateUI();
     });
 
-    // â”€â”€ handleAddToCart with variation â”€â”€
+    // ── handleAddToCart with variation ──
     window.handleAddToCart = function (productId, isVariant) {
         if (!isVariant) {
             addToCartWithQty(productId);
@@ -964,7 +1005,7 @@ function addToCartWithQty(productId) {
                 var cartCountEls = document.querySelectorAll('#cart-count, .cart-count, #cartCount, .nav-cart-count');
                 cartCountEls.forEach(function (el) { el.textContent = data.cart_qty || data.cart_count || 0; });
                 if (typeof showCartAddedPopup === 'function') showCartAddedPopup(data);
-                // â”€â”€ Meta Pixel + GA4: AddToCart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // ── Meta Pixel + GA4: AddToCart ──────────────────
                 if (typeof ocTrack === 'function') {
                     var contentId = data.atc_content_id || (data.variation_id ? String(data.variation_id) : String(productId));
                     ocTrack('AddToCart', {
@@ -993,7 +1034,7 @@ function addToCartWithQty(productId) {
         });
     };
 
-    // â”€â”€ Auto-select first value of every attribute group on page load â”€â”€
+    // ── Auto-select first value of every attribute group on page load ──
     document.querySelectorAll('.var-attr-group').forEach(function (group) {
         var firstBtn = group.querySelector('.var-option-btn');
         if (firstBtn) {
@@ -1041,7 +1082,7 @@ function shareToInstagram() {
     // Use native Web Share API on mobile if available
     if (navigator.share) {
         navigator.share({ title: title, url: url })
-            .catch(function() {}); // user cancelled â€“ no error needed
+            .catch(function() {}); // user cancelled – no error needed
     } else {
         // Desktop fallback: copy link and inform user
         var doAfterCopy = function() {
@@ -1061,7 +1102,7 @@ function shareToInstagram() {
     }
 }
 
-// â”€â”€ Meta Pixel + GA4: ViewContent â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Meta Pixel + GA4: ViewContent ─────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof ocTrack === 'function') {
         ocTrack('ViewContent', {
