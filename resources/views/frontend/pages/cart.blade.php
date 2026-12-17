@@ -22,6 +22,7 @@
 
 <section class="cart-section">
     <div class="container">
+        <h1 class="visually-hidden">Shopping Cart</h1>
         @php
             $cart = session('cart', []);
             $deliveryCosts = \App\Models\Order::deliveryCostList();
@@ -32,7 +33,7 @@
         @if(count($cart) === 0)
             <div class="empty-cart">
                 <div class="empty-cart-icon"><i class="fas fa-shopping-cart"></i></div>
-                <h4 class="fw-bold mb-2">Your Cart is Empty</h4>
+                <h2 class="h4 fw-bold mb-2">Your Cart is Empty</h2>
                 <p class="text-muted mb-4">You haven't added any products yet. Browse our store and find something you love!</p>
                 <a href="{{ route('shop.products') }}" class="btn-buy-now d-inline-block">
                     <i class="fas fa-shopping-bag me-2"></i>Start Shopping
@@ -43,7 +44,7 @@
                 <!-- Cart Items -->
                 <div class="col-lg-8">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold mb-0">{{ count($cart) }} item(s) in cart</h5>
+                        <h2 class="h5 fw-bold mb-0">{{ count($cart) }} item(s) in cart</h2>
                         <form action="{{ route('shop.cart.clear') }}" method="POST" onsubmit="return confirm('Clear your entire cart?')">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -122,7 +123,7 @@
                 <!-- Cart Summary -->
                 <div class="col-lg-4">
                     <div class="cart-summary-card">
-                        <h5 class="cart-summary-title">Order Summary</h5>
+                        <h2 class="cart-summary-title">Order Summary</h2>
 
                         <div class="cart-summary-row">
                             <span>Products Total:</span>

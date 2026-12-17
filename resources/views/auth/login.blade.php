@@ -106,7 +106,7 @@
                 </a>
             </div>
 
-            <div class="auth-title">Welcome Back!</div>
+            <h1 class="auth-title">Welcome Back!</h1>
             <div class="auth-subtitle">Sign in to view your orders &amp; manage your account</div>
 
             @if($errors->any())

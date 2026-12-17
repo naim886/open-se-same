@@ -613,6 +613,7 @@
         .mobile-nav-header .offcanvas-title {
             font-size: 16px;
             font-weight: 700;
+            line-height: 1.2;
             margin: 0;
             color: #fff
         }
@@ -847,7 +848,12 @@
         /* ── Category / brand page header ─────────────────────────── */
         .shop-page-header {
             background: #fff;
+            padding-top: 18px;
             padding-bottom: 18px
+        }
+
+        .shop-page-header.has-banner {
+            padding-top: 0
         }
 
         .shop-page-banner {
@@ -1242,9 +1248,9 @@
 {{-- ===== Mobile navigation drawer ===== --}}
 <div class="offcanvas offcanvas-start mobile-nav-offcanvas" tabindex="-1" id="mobileNavOffcanvas" aria-labelledby="mobileNavOffcanvasLabel">
     <div class="mobile-nav-header">
-        <h5 class="offcanvas-title" id="mobileNavOffcanvasLabel">
+        <div class="offcanvas-title" id="mobileNavOffcanvasLabel">
             <i class="fas fa-bars me-2"></i>Menu
-        </h5>
+        </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body mobile-nav-body">
@@ -1390,7 +1396,7 @@
 
             <!-- Company -->
             <div class="col-lg-2 col-md-4">
-                <h4 class="footer-heading">Company</h4>
+                <div class="footer-heading">Company</div>
                 <ul class="footer-links">
                     <li><a href="{{ route('shop.home') }}">Home</a></li>
                     <li><a href="{{ route('shop.products') }}">All Products</a></li>
@@ -1401,7 +1407,7 @@
 
             <!-- Support -->
             <div class="col-lg-3 col-md-4">
-                <h4 class="footer-heading">Support</h4>
+                <div class="footer-heading">Support</div>
                 <ul class="footer-links">
                     <li><a href="{{ route('shop.track-order') }}">Track Order</a></li>
                     <li><a href="{{ route('shop.cart') }}">Shopping Cart</a></li>
@@ -1432,7 +1438,7 @@
 
             <!-- Categories -->
             <div class="col-lg-3 col-md-4">
-                <h4 class="footer-heading">Categories</h4>
+                <div class="footer-heading">Categories</div>
                 <ul class="footer-links">
                     @foreach($navCategories->take(6) as $cat)
                         <li><a href="{{ route('shop.category', $cat->slug) }}">{{ $cat->name }}</a></li>
@@ -1466,7 +1472,10 @@
 
     <div class="footer-bottom">
         <div class="container">
-            <p class="footer-copyright">© {{ date('Y') }} <strong>OPEN SESAME.COM LIMITED</strong>. All rights reserved.</p>
+            <div class="footer-bottom-inner">
+                <p class="footer-copyright">© {{ date('Y') }} <strong>OPEN SESAME.COM LIMITED</strong>. All rights reserved.</p>
+                <p class="footer-credit">Developed by <a href="https://virtualmnr.com" target="_blank" rel="noopener noreferrer">Virtual MNR</a></p>
+            </div>
         </div>
     </div>
 </footer>
@@ -1500,11 +1509,11 @@
             <div class="modal-body">
                 <div class="cart-added-head">
                     <div class="cart-added-check"><i class="fas fa-check" aria-hidden="true"></i></div>
-                    <h5 id="cartAddedModalLabel">Added to cart!</h5>
+                    <div class="cart-added-title" id="cartAddedModalLabel">Added to cart!</div>
                     <p id="cartAddedProductName">Your item has been added to your cart.</p>
                 </div>
                 <div id="cartAddedSimilarWrap">
-                    <h6 class="cart-added-subtitle">You may also like</h6>
+                    <div class="cart-added-subtitle">You may also like</div>
                     <div class="row row-cols-2 row-cols-lg-4 g-3" id="cartAddedSimilar"></div>
                 </div>
             </div>

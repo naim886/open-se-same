@@ -43,12 +43,30 @@ class SeoTest extends TestCase
 
     public function test_homepage_keeps_exactly_one_h1_when_seo_content_contains_one(): void
     {
-        Setting::set('seo.home.content', '<h1>Sneaky H1</h1><p>Body</p>');
+        Setting::set('seo.home.content', '<h1>Sneaky H1</h1><p>Body</p><h1>Second H1 becomes H2</h1>');
 
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertSame(1, substr_count(strtolower($html), '<h1'), 'The homepage must keep a single H1');
-        $this->assertStringContainsString('<h2>Sneaky H1</h2>', $html);
+        $this->assertStringContainsString('<h1>Sneaky H1</h1>', $html, 'The first content H1 is preserved');
+        $this->assertStringContainsString('<h2>Second H1 becomes H2</h2>', $html, 'Extra content H1s are demoted');
+        $this->assertStringNotContainsString('<h1 class="home-seo-h1">', $html);
+        $this->assertStringContainsString('<div class="home-seo-h1">', $html);
+    }
+
+    public function test_category_page_keeps_one_h1_when_seo_content_contains_one(): void
+    {
+        $category = $this->category([
+            'name'        => 'Desk Toys',
+            'slug'        => 'desk-toys-h1',
+            'description' => '<h1>Desk Toys buying guide</h1><p>Copy</p>',
+        ]);
+
+        $html = $this->get(route('shop.category', $category->slug))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count(strtolower($html), '<h1'), 'The category page must keep a single H1');
+        $this->assertStringContainsString('<h1>Desk Toys buying guide</h1>', $html);
+        $this->assertStringNotContainsString('<h1 class="shop-page-title">', $html);
     }
 
     public function test_homepage_canonical_override_is_used(): void
@@ -134,14 +152,89 @@ class SeoTest extends TestCase
 
         $this->assertNotNull($schema, 'Product JSON-LD was not found');
         $this->assertSame('Pentel SEO Product', $schema['name']);
+        $this->assertSame('Product short description', $schema['description']);
         $this->assertSame('SEO-SKU-1', $schema['sku']);
+        $this->assertSame(route('shop.product', $product->slug), $schema['url']);
+        $this->assertNotEmpty($schema['image']);
+        $this->assertSame($category->name, $schema['category'] ?? null);
         $this->assertSame('https://schema.org/NewCondition', $schema['itemCondition']);
         $this->assertSame('https://schema.org/InStock', $schema['offers']['availability']);
+        $this->assertSame('https://schema.org/NewCondition', $schema['offers']['itemCondition']);
         $this->assertSame(99.0, (float) $schema['offers']['price']);
         $this->assertSame('BDT', $schema['offers']['priceCurrency']);
+        $this->assertSame('OpenSesame BD', $schema['offers']['seller']['name'] ?? null);
+        $this->assertSame(url('/'), $schema['offers']['seller']['url'] ?? null);
         $this->assertSame('Brand SEO', $schema['brand']['name'] ?? null);
         $this->assertArrayNotHasKey('aggregateRating', $schema, 'Ratings must not be invented');
         $this->assertArrayNotHasKey('review', $schema, 'Reviews must not be invented');
+    }
+
+    public function test_variant_product_structured_data_uses_an_aggregate_offer(): void
+    {
+        $category = $this->category();
+        $product  = $this->product($category, null, [
+            'name'         => 'Variant SEO Product',
+            'slug'         => 'variant-seo-product',
+            'product_type' => Product::PRODUCT_TYPE_VARIANT,
+            'sku'          => null,
+            'price'        => 200,
+            'sale_price'   => null,
+            'stock'        => 5,
+        ]);
+
+        foreach ([200, 250] as $index => $price) {
+            \App\Models\ProductVariation::query()->create([
+                'product_id' => $product->id,
+                'sku'        => 'VAR-SKU-' . ($index + 1),
+                'price'      => $price,
+                'stock'      => 5,
+                'status'     => 1,
+                'sort_order' => $index + 1,
+            ]);
+        }
+
+        $html = $this->get(route('shop.product', $product->slug))->assertOk()->getContent();
+
+        $schema = null;
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
+
+        foreach ($matches[1] as $json) {
+            $decoded = json_decode($json, true);
+            if (($decoded['@type'] ?? null) === 'Product') {
+                $schema = $decoded;
+                break;
+            }
+        }
+
+        $this->assertNotNull($schema, 'Product JSON-LD was not found');
+        $this->assertSame('AggregateOffer', $schema['offers']['@type']);
+        $this->assertSame(200.0, (float) $schema['offers']['lowPrice']);
+        $this->assertSame(250.0, (float) $schema['offers']['highPrice']);
+        $this->assertSame('BDT', $schema['offers']['priceCurrency']);
+        $this->assertSame('VAR-SKU-1', $schema['sku']);
+        $this->assertArrayNotHasKey('aggregateRating', $schema);
+        $this->assertArrayNotHasKey('review', $schema);
+    }
+
+    public function test_seo_editor_supports_headings_lists_links_images_alt_text_and_source_editing(): void
+    {
+        $category = $this->category(['name' => 'Editor Category', 'slug' => 'editor-category']);
+        $brand    = $this->brand(['name' => 'Editor Brand', 'slug' => 'editor-brand']);
+
+        $this->actingAs($this->admin())
+            ->get(route('settings.index', ['tab' => 'seo']))
+            ->assertOk()
+            ->assertSee('Heading 1=h1', false)
+            ->assertSee('Heading 6=h6', false)
+            ->assertSee("bullist numlist", false)
+            ->assertSee('image_description: true', false)
+            ->assertSee('image_advtab: true', false)
+            ->assertSee('a11y_advanced_options: true', false)
+            ->assertSee('link_list:', false)
+            ->assertSee('Category: ' . $category->name, false)
+            ->assertSee('Brand: ' . $brand->name, false)
+            ->assertSee('searchreplace visualblocks wordcount', false)
+            ->assertSee('| code', false);
     }
 
     public function test_product_canonical_override_is_printed(): void

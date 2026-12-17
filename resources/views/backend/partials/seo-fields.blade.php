@@ -13,6 +13,44 @@
     $seoCanonicalName   = $seoCanonicalName ?? 'canonical_url';
     $seoUseOld          = $seoUseOld ?? true;
     $seoOld             = static fn (string $name, $value) => $seoUseOld ? old($name, $value) : $value;
+
+    // Quick-insert list for internal links in the editor: key landing pages,
+    // active categories and active brands. Any external URL can still be typed
+    // manually in the link dialog.
+    $seoLinkList = [];
+
+    if ($seoContent !== null) {
+        $seoLinkList = [
+            ['title' => 'Home', 'value' => route('shop.home')],
+            ['title' => 'All Products', 'value' => route('shop.products')],
+            ['title' => 'Offers', 'value' => route('shop.offer')],
+            ['title' => 'Flash Sale', 'value' => route('shop.flash-sale')],
+            ['title' => 'Blog', 'value' => route('shop.blogs')],
+            ['title' => 'Contact', 'value' => route('shop.contact')],
+            ['title' => 'Track Order', 'value' => route('shop.track-order')],
+        ];
+
+        foreach (\App\Models\Category::query()->where('status', \App\Models\Category::STATUS_ACTIVE)->orderBy('name')->limit(100)->get(['name', 'slug']) as $seoNavCategory) {
+            $seoLinkList[] = [
+                'title' => 'Category: ' . $seoNavCategory->name,
+                'value' => route('shop.category', $seoNavCategory->slug),
+            ];
+        }
+
+        foreach (\App\Models\Brand::query()->where('status', \App\Models\Brand::STATUS_ACTIVE)->orderBy('name')->limit(100)->get(['name', 'slug']) as $seoNavBrand) {
+            $seoLinkList[] = [
+                'title' => 'Brand: ' . $seoNavBrand->name,
+                'value' => route('shop.brand', $seoNavBrand->slug),
+            ];
+        }
+
+        foreach (\App\Models\Page::query()->where('status', \App\Models\Page::STATUS_ACTIVE)->orderBy('title')->limit(50)->get(['title', 'slug']) as $seoNavPage) {
+            $seoLinkList[] = [
+                'title' => 'Page: ' . $seoNavPage->title,
+                'value' => route('shop.page', $seoNavPage->slug),
+            ];
+        }
+    }
 @endphp
 
 <div class="col-12">
@@ -71,7 +109,7 @@
         <textarea name="{{ $seoContentName }}" id="{{ $seoPrefix }}_content"
                   class="form-control seo-rich-text" rows="12">{{ $seoOld($seoContentName, $seoContent) }}</textarea>
         <div class="form-text">
-            Use H2–H6, lists, links and images. H1 is reserved for the page title so every page keeps a single H1.
+            Supports H1–H6 headings, bold, italic, bulleted and numbered lists, internal links (quick list includes categories, brands and key pages), external links with custom anchor text, images with ALT text, and raw HTML via the Code view. If the content contains an H1, the page's built-in heading is demoted so each page keeps exactly one H1.
         </div>
         @error($seoContentName)
         <p class="validation-message">{{ $message }}</p>
@@ -176,8 +214,15 @@
                             menubar: false,
                             branding: false,
                             plugins: 'anchor autolink lists link image table code searchreplace visualblocks wordcount',
-                            toolbar: 'undo redo | blocks | bold italic underline | link image | bullist numlist | table | removeformat | code',
-                            block_formats: 'Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
+                            toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link image | table | removeformat | code',
+                            block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
+                            link_list: @json($seoLinkList),
+                            link_default_protocol: 'https',
+                            image_description: true,
+                            image_advtab: true,
+                            image_caption: true,
+                            a11y_advanced_options: true,
+                            promotion: false,
                             images_upload_handler: function (blobInfo) {
                                 return new Promise(function (resolve, reject) {
                                     var fd = new FormData();

@@ -110,7 +110,7 @@ if ($blog->faqs && $blog->faqs->count() > 0) {
                         <!-- Content -->
                         @if($blog->description)
                             <div class="blog-content" style="font-size:15px; line-height:1.9; color:var(--text-body);">
-                                {!! $blog->description !!}
+                                {!! \App\Support\Seo::normalizeHeadings($blog->description) !!}
                             </div>
                         @endif
 
@@ -141,15 +141,15 @@ if ($blog->faqs && $blog->faqs->count() > 0) {
                         border:1px solid var(--border); box-shadow:var(--shadow);
                     ">
                         <div style="background:var(--primary-gradient); padding:16px 20px;">
-                            <h6 class="mb-0 fw-bold" style="color:#fff; font-size:15px;">
+                            <h2 class="mb-0 fw-bold" style="color:#fff; font-size:15px;">
                                 <i class="fas fa-question-circle me-2"></i>Frequently Asked Questions
                                 <span style="background:rgba(255,255,255,0.2); font-size:11px; padding:2px 8px; border-radius:20px; margin-left:6px;">{{ $blog->faqs->count() }}</span>
-                            </h6>
+                            </h2>
                         </div>
                         <div class="accordion accordion-flush" id="sidebarFaqAccordion">
                             @foreach($blog->faqs as $faq)
                                 <div class="accordion-item" style="border-bottom:1px solid var(--border);">
-                                    <h2 class="accordion-header">
+                                    <h3 class="accordion-header">
                                         <button class="accordion-button {{ $loop->first ? '' : 'collapsed' }}" type="button"
                                                 data-bs-toggle="collapse"
                                                 data-bs-target="#sfaq{{ $faq->id }}"
@@ -161,7 +161,7 @@ if ($blog->faqs && $blog->faqs->count() > 0) {
                                                 ">
                                             {{ $faq->question }}
                                         </button>
-                                    </h2>
+                                    </h3>
                                     <div id="sfaq{{ $faq->id }}"
                                          class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}"
                                          data-bs-parent="#sidebarFaqAccordion">
@@ -181,9 +181,9 @@ if ($blog->faqs && $blog->faqs->count() > 0) {
                 @if($relatedBlogs->isNotEmpty())
                     <div style="background:#fff; border-radius:16px; overflow:hidden; border:1px solid var(--border); box-shadow:var(--shadow);">
                         <div style="background:var(--primary-gradient); padding:16px 20px;">
-                            <h6 class="mb-0 fw-bold" style="color:#fff; font-size:15px;">
+                            <h2 class="mb-0 fw-bold" style="color:#fff; font-size:15px;">
                                 <i class="fas fa-newspaper me-2"></i>More from Our Blog
-                            </h6>
+                            </h2>
                         </div>
                         <div style="padding:8px 0;">
                             @foreach($relatedBlogs as $related)

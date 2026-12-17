@@ -5,6 +5,7 @@
     $seoHomeDescription = trim((string) \App\Models\Setting::effective('seo.home.meta_description'));
     $seoHomeCanonical   = trim((string) \App\Models\Setting::effective('seo.home.canonical'));
     $seoHomeContent     = \App\Support\Seo::content(\App\Models\Setting::effective('seo.home.content'));
+    $seoHomeHasH1       = \App\Support\Seo::hasH1($seoHomeContent);
 
     $seoHomeTitle       = $seoHomeTitle ?: 'OpenSesame BD | Best treasures & miniature car in Bangladesh';
     $seoHomeDescription = $seoHomeDescription ?: 'Shop hidden treasures, rose bears and miniature cars at OpenSesame BD. Fast delivery across Bangladesh.';
@@ -78,7 +79,7 @@ if ($schemaProducts->isNotEmpty()) {
 @section('content')
 
 @if($firstType !== 'banner')
-    @include('frontend.partials.home-seo-heading')
+    @include('frontend.partials.home-seo-heading', ['contentHasH1' => $seoHomeHasH1])
 @endif
 
 @foreach($blocks as $block)
@@ -115,7 +116,7 @@ if ($schemaProducts->isNotEmpty()) {
             @else
                 <div class="hero-swiper" style="background: var(--primary-gradient); display:flex; align-items:center; justify-content:center; color:#fff; text-align:center;">
                     <div>
-                        <h1 style="font-size:32px; font-weight:800;">Welcome to OpenSesame BD</h1>
+                        <div style="font-size:32px; font-weight:800;">Welcome to OpenSesame BD</div>
                         <p style="font-size:16px; opacity:0.85; margin-top:10px;">Quality products at the best prices</p>
                         <a href="{{ route('shop.products') }}" class="btn-buy-now mt-4 d-inline-block">Shop Now</a>
                     </div>
@@ -123,7 +124,7 @@ if ($schemaProducts->isNotEmpty()) {
             @endif
         </section>
 
-        @include('frontend.partials.home-seo-heading')
+        @include('frontend.partials.home-seo-heading', ['contentHasH1' => $seoHomeHasH1])
 
     @elseif($block['type'] === 'category_tiles')
         <!-- Shop by Category -->
@@ -295,7 +296,7 @@ if ($schemaProducts->isNotEmpty()) {
 @if(!empty($homePageContent))
 <section class="section-block" style="background:#fff; padding:48px 0;">
     <div class="container">
-        <div class="home-page-content">{!! $homePageContent !!}</div>
+        <div class="home-page-content">{!! \App\Support\Seo::normalizeHeadings($homePageContent) !!}</div>
     </div>
 </section>
 @endif

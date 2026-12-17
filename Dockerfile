@@ -52,10 +52,11 @@ COPY --chown=www:www-data . /var/www
 
 # add root to www group
 ADD . /var/www
-RUN chown -R www-data:www-data /var/www
-RUN chmod -R ug+w /var/www/storage
-RUN chmod -Rf 777 /var/www/storage
-RUN chmod -Rf 777 /var/www/storage/logs
+
+# Writable paths belong to the PHP-FPM/queue user. Avoid world-writable code.
+RUN mkdir -p /var/www/storage/logs /var/www/storage/framework/cache /var/www/storage/framework/sessions /var/www/storage/framework/views /var/www/storage/app/public /var/www/bootstrap/cache \
+    && chown -R www-data:www-data /var/www \
+    && chmod -R ug+rwX /var/www/storage /var/www/bootstrap/cache
 # RUN chown -R root:root /var/www/public/images
 
 # Copy nginx/php/supervisor configs
@@ -85,7 +86,8 @@ RUN php artisan route:cache
 RUN php artisan storage:link
 
 RUN chmod +x /var/www/docker/run.sh
-RUN chmod -Rf 777 . /var/www/storage/logs/
+RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache \
+    && chmod -R ug+rwX /var/www/storage /var/www/bootstrap/cache
 #RUN chmod -R 777 /var/www/public/images
 
 # Cache clearing deliberately does NOT run at build time: the default cache

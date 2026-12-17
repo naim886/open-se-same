@@ -34,9 +34,9 @@
         <div class="col-lg-6 col-md-8">
             <div class="card border-0" style="border-radius:var(--radius);box-shadow:var(--shadow);">
                 <div class="card-body p-4">
-                    <h5 class="fw-bold mb-1" style="color:var(--text-dark);font-size:17px;">
+                    <h2 class="fw-bold mb-1" style="color:var(--text-dark);font-size:17px;">
                         <i class="fas fa-search me-2" style="color:var(--primary);"></i>Find Your Order
-                    </h5>
+                    </h2>
                     <p class="mb-3" style="font-size:13.5px;color:var(--text-muted);">Enter the phone number used at checkout, or your order number</p>
                     <form method="GET" action="{{ route('shop.track-order') }}">
                         <div class="input-group" style="border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);">
@@ -71,7 +71,7 @@
                             <div style="width:72px;height:72px;background:linear-gradient(135deg,#dcf5ea,#c3ecd9);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
                                 <i class="fas fa-search" style="font-size:28px;color:var(--primary);"></i>
                             </div>
-                            <h5 class="fw-bold mb-2" style="color:var(--text-dark);">No Order Found</h5>
+                            <h2 class="h5 fw-bold mb-2" style="color:var(--text-dark);">No Order Found</h2>
                             <p style="color:var(--text-muted);font-size:14px;margin:0;">
                                 We couldn't find any order for <strong>{{ $query }}</strong>.<br>
                                 Please check your phone number or order number and try again.
@@ -84,10 +84,10 @@
         @else
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <h5 class="fw-bold mb-0" style="color:var(--text-dark);font-size:16px;">
+                <h2 class="fw-bold mb-0" style="color:var(--text-dark);font-size:16px;">
                     Showing result{{ $orders->count() > 1 ? 's' : '' }} for
                     <span style="color:var(--primary);">{{ $query }}</span>
-                </h5>
+                </h2>
                 <a href="{{ route('shop.track-order') }}" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-times me-1"></i> Clear Search
                 </a>
@@ -143,9 +143,9 @@
 
                         {{-- Left: Order Details --}}
                         <div class="col-lg-5">
-                            <h6 class="fw-bold mb-3" style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+                            <h3 class="fw-bold mb-3" style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
                                 <i class="fas fa-info-circle me-1"></i>Order Details
-                            </h6>
+                            </h3>
 
                             <div class="d-flex flex-column gap-2" style="font-size:14px;">
                                 <div class="d-flex justify-content-between">
@@ -213,9 +213,9 @@
 
                             {{-- Order Items --}}
                             @if($order->orderItems->count() > 0)
-                            <h6 class="fw-bold mt-4 mb-3" style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+                            <h3 class="fw-bold mt-4 mb-3" style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
                                 <i class="fas fa-shopping-bag me-1"></i>Items ({{ $order->orderItems->count() }})
-                            </h6>
+                            </h3>
                             <div class="d-flex flex-column gap-2">
                                 @foreach($order->orderItems as $item)
                                 <div class="d-flex justify-content-between align-items-center p-2" style="background:#fafafa;border-radius:8px;border:1px solid var(--border);">
@@ -258,9 +258,9 @@
 
                         {{-- Right: Status Timeline --}}
                         <div class="col-lg-4">
-                            <h6 class="fw-bold mb-3" style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+                            <h3 class="fw-bold mb-3" style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
                                 <i class="fas fa-history me-1"></i>Status History
-                            </h6>
+                            </h3>
 
                             @php
                                 $timeline = $order->histories
@@ -312,9 +312,9 @@
 
                         {{-- Courier History --}}
                         <div class="col-lg-3">
-                            <h6 class="fw-bold mb-3" style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
+                            <h3 class="fw-bold mb-3" style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid var(--border);padding-bottom:8px;">
                                 <i class="fas fa-truck me-1"></i>Courier Info
-                            </h6>
+                            </h3>
 
                             @if($order->courierLogs->isEmpty())
                                 <p class="text-muted" style="font-size:13.5px;">Not yet dispatched to courier.</p>
@@ -396,7 +396,7 @@
                                 <div style="width:52px;height:52px;background:linear-gradient(135deg,#dcf5ea,#c3ecd9);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
                                     <i class="{{ $tip['icon'] }}" style="font-size:20px;color:var(--primary);"></i>
                                 </div>
-                                <h6 class="fw-bold mb-2" style="font-size:14px;color:var(--text-dark);">{{ $tip['title'] }}</h6>
+                                <h3 class="fw-bold mb-2" style="font-size:14px;color:var(--text-dark);">{{ $tip['title'] }}</h3>
                                 <p class="mb-0" style="font-size:13px;color:var(--text-muted);line-height:1.7;">{{ $tip['text'] }}</p>
                             </div>
                         </div>

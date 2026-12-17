@@ -84,7 +84,7 @@ echo Schema::product()
                             @if($img)
                                 <img id="quickOrderMainImg" src="{{ $img }}" alt="{{ $product->name }}" class="rounded mb-3" loading="eager" fetchpriority="high" decoding="async" style="width:100%; aspect-ratio:1/1; object-fit:cover; border:1px solid var(--border);">
                             @endif
-                            <h6 class="fw-bold mb-2" style="font-size:15px;">{{ $product->name }}</h6>
+                            <h1 class="fw-bold mb-2" style="font-size:15px; line-height:1.2;">{{ $product->name }}</h1>
                             <div class="mb-2" id="qoPriceDisplay">
                                 @if($product->isVariantProduct() && ($qoVarRange = $product->priceRange))
                                     @if($qoVarRange['min'] == $qoVarRange['max'])
@@ -112,7 +112,7 @@ echo Schema::product()
                     <!-- Quick Order Form -->
                     <div class="col-md-8">
                         <div class="checkout-card">
-                            <h5 class="checkout-card-title"><i class="fas fa-bolt"></i>Quick Order</h5>
+                            <h2 class="checkout-card-title"><i class="fas fa-bolt"></i>Quick Order</h2>
 
                             <form action="{{ route('shop.order.quick') }}" method="POST" id="quickOrderForm">
                                 @csrf

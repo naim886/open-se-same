@@ -8,14 +8,19 @@
     $bannerUrl     = $category?->banner_url ?? $brand?->banner_url;
     $bannerMobileUrl = $category?->mobile_banner_url ?? $brand?->mobile_banner_url;
     $sortBarTitle  = $pageTitle ?? (request('q') ? 'Results for "' . request('q') . '"' : 'All Products');
+    $headingTitle  = $pageTitle ?? (request('q') ? 'Search Results for "' . request('q') . '"' : 'All Products');
+
+    // Long-form SEO content for this category/brand (admin -> SEO content field).
+    $listingSeoContent   = \App\Support\Seo::content($category?->description ?? $brand?->description);
+    $listingHasContentH1 = \App\Support\Seo::hasH1($listingSeoContent);
 @endphp
 
 {{-- ===== Mobile Filter Drawer (hidden on lg+) ===== --}}
 <div class="offcanvas offcanvas-start d-lg-none" tabindex="-1" id="filterOffcanvas" aria-labelledby="filterOffcanvasLabel" style="max-width:300px;">
     <div class="offcanvas-header" style="background:var(--primary-gradient);color:#fff;">
-        <h5 class="offcanvas-title fw-bold" id="filterOffcanvasLabel">
+        <div class="offcanvas-title fw-bold fs-5" id="filterOffcanvasLabel" style="line-height:1.2;">
             <i class="fas fa-filter me-2"></i>Filter Products
-        </h5>
+        </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body">
@@ -44,7 +49,7 @@
 
 {{-- Category / brand banner and heading --}}
 @if($category || $brand)
-    <section class="shop-page-header">
+    <section class="shop-page-header{{ $bannerUrl ? ' has-banner' : '' }}">
         @if($bannerUrl)
             <div class="shop-page-banner">
                 <picture>
@@ -64,7 +69,11 @@
                          onerror="this.style.display='none';">
                 @endif
                 <div>
-                    <h1 class="shop-page-title">{{ $pageTitle }}</h1>
+                    @if($listingHasContentH1)
+                        <div class="shop-page-title">{{ $headingTitle }}</div>
+                    @else
+                        <h1 class="shop-page-title">{{ $headingTitle }}</h1>
+                    @endif
                     @if($pageDesc)
                         <p class="shop-page-desc">{{ $pageDesc }}</p>
                     @endif
@@ -97,7 +106,11 @@
                             <i class="fas fa-filter me-1"></i> Filters
                         </button>
                         <div>
-                            <strong>{{ $sortBarTitle }}</strong>
+                            @if($category || $brand)
+                                <strong>{{ $sortBarTitle }}</strong>
+                            @else
+                                <h1 class="m-0 fw-bold" style="font-size:14px; line-height:1.5; color:inherit;">{{ $headingTitle }}</h1>
+                            @endif
                             <span class="text-muted ms-2">({{ $products->total() }} products)</span>
                         </div>
                     </div>
@@ -124,7 +137,7 @@
                 @else
                     <div class="no-products">
                         <i class="fas fa-search"></i>
-                        <h5>No products found</h5>
+                        <h2 class="h5">No products found</h2>
                         <p class="text-muted">Try a different search term or change the filters.</p>
                         <a href="{{ route('shop.products') }}" class="btn mt-3" style="background:var(--primary-gradient);color:#fff;padding:10px 24px;border-radius:6px;">View All Products</a>
                     </div>
@@ -133,11 +146,6 @@
         </div>
     </div>
 </section>
-
-@php
-    // Long-form SEO content for this category/brand (admin -> SEO content field).
-    $listingSeoContent = \App\Support\Seo::content($category?->description ?? $brand?->description);
-@endphp
 
 @if($listingSeoContent !== '')
     <section class="listing-seo-content" aria-label="More about this collection">

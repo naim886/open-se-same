@@ -13,7 +13,7 @@
     $clearUrl           = request('q') ? $filterAction . '?q=' . urlencode(request('q')) : $filterAction;
 @endphp
 
-<h6 class="filter-title border-bottom pb-2 mb-3">📂 Categories</h6>
+<div class="filter-title border-bottom pb-2 mb-3">📂 Categories</div>
 <div class="filter-accordion">
     @foreach($categoryTree as $topCategory)
         @php
@@ -61,7 +61,7 @@
 
     @if($variationFilters->isNotEmpty())
         <hr>
-        <h6 class="filter-title pt-2 mb-3">🎨 Filter by Variation</h6>
+        <div class="filter-title pt-2 mb-3">🎨 Filter by Variation</div>
         @foreach($variationFilters as $group)
             @php
                 $selected = array_map('strval', (array) ($selectedVariations[$group['id']] ?? []));
@@ -87,7 +87,7 @@
     @endif
 
     <hr>
-    <h6 class="filter-title pt-2">💰 Filter by Price</h6>
+    <div class="filter-title pt-2">💰 Filter by Price</div>
     <div class="row g-2 mt-1">
         <div class="col-6">
             <input type="number" name="min_price" class="form-control form-control-sm" placeholder="Min ৳"

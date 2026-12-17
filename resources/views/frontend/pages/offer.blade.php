@@ -26,13 +26,13 @@ echo Schema::breadcrumbList()->itemListElement([
 {{-- Mobile Filter Offcanvas --}}
 <div class="offcanvas offcanvas-start d-lg-none" tabindex="-1" id="filterOffcanvas" aria-labelledby="filterOffcanvasLabel" style="max-width:300px;">
     <div class="offcanvas-header" style="background:var(--primary-gradient);color:#fff;">
-        <h5 class="offcanvas-title fw-bold" id="filterOffcanvasLabel">
+        <div class="offcanvas-title fw-bold fs-5" id="filterOffcanvasLabel" style="line-height:1.2;">
             <i class="fas fa-filter me-2"></i>Filter Products
-        </h5>
+        </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body">
-        <h6 class="filter-title border-bottom pb-2 mb-3">📂 Categories</h6>
+        <div class="filter-title border-bottom pb-2 mb-3">📂 Categories</div>
         @foreach($allCategories as $cat)
             <div class="filter-item">
                 <a href="{{ route('shop.offer') }}?category={{ $cat->id }}"
@@ -43,7 +43,7 @@ echo Schema::breadcrumbList()->itemListElement([
             </div>
         @endforeach
         <hr>
-        <h6 class="filter-title pt-2">💰 Filter by Price</h6>
+        <div class="filter-title pt-2">💰 Filter by Price</div>
         <form action="{{ route('shop.offer') }}" method="GET">
             @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
             <div class="row g-2 mt-1">
@@ -136,7 +136,7 @@ echo Schema::breadcrumbList()->itemListElement([
             {{-- Sidebar --}}
             <div class="col-lg-3 d-none d-lg-block">
                 <div class="filter-sidebar">
-                    <h6 class="filter-title border-bottom pb-2 mb-3">📂 Shop by Category</h6>
+                    <div class="filter-title border-bottom pb-2 mb-3">📂 Shop by Category</div>
                     <div class="filter-item">
                         <a href="{{ route('shop.offer') }}"
                            class="d-flex justify-content-between align-items-center text-decoration-none {{ !request('category') ? 'fw-bold' : 'text-dark' }}"
@@ -157,7 +157,7 @@ echo Schema::breadcrumbList()->itemListElement([
                     @endforeach
 
                     <hr>
-                    <h6 class="filter-title pt-2">💰 Filter by Price</h6>
+                    <div class="filter-title pt-2">💰 Filter by Price</div>
                     <form action="{{ route('shop.offer') }}" method="GET">
                         @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
                         @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
@@ -223,7 +223,7 @@ echo Schema::breadcrumbList()->itemListElement([
                 @else
                     <div class="no-products">
                         <i class="fas fa-tags"></i>
-                        <h5>No discounted products found</h5>
+                        <h2 class="h5">No discounted products found</h2>
                         <p class="text-muted">Try removing the filters or browse all products.</p>
                         <a href="{{ route('shop.offer') }}" class="btn mt-2 me-2" style="background:var(--primary-gradient);color:#fff;padding:10px 24px;border-radius:6px;">Clear Filters</a>
                         <a href="{{ route('shop.products') }}" class="btn mt-2" style="border:2px solid var(--primary);color:var(--primary-dark);padding:10px 24px;border-radius:6px;">All Products</a>

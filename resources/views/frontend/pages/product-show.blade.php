@@ -182,10 +182,19 @@
 @section('schema')
 @php
 use Spatie\SchemaOrg\Schema;
-$schemaPrice = $product->isVariantProduct() && ($range = $product->priceRange)
-    ? (float) $range['min']
-    : (float) ($product->sale_price ?? $product->price ?? 0);
-$schemaUrl   = \App\Support\Seo::canonical($product->canonical_url);
+
+$schemaIsVariant = $product->isVariantProduct();
+$schemaRange     = $schemaIsVariant ? $product->priceRange : null;
+
+if ($schemaIsVariant && $schemaRange) {
+    $schemaLowPrice  = round((float) $schemaRange['min'], 2);
+    $schemaHighPrice = round((float) $schemaRange['max'], 2);
+} else {
+    $schemaLowPrice  = round((float) ($product->sale_price ?? $product->price ?? 0), 2);
+    $schemaHighPrice = $schemaLowPrice;
+}
+
+$schemaUrl = \App\Support\Seo::canonical($product->canonical_url);
 
 $schemaImages = collect([$product->primary_photo])
     ->merge($product->photos->pluck('photo_path'))
@@ -195,26 +204,81 @@ $schemaImages = collect([$product->primary_photo])
     ->map(static fn ($path) => asset('storage/' . $path))
     ->all();
 
+$schemaDescription = html_entity_decode(
+    strip_tags($product->short_description ?: ($product->meta_description ?: ($product->description ?? ''))),
+    ENT_QUOTES | ENT_HTML5,
+    'UTF-8'
+);
+$schemaDescription = trim((string) preg_replace('/\s+/u', ' ', $schemaDescription));
+
+$schemaBrandName = trim((string) ($product->brand?->name ?? '')) ?: 'OpenSesame BD';
+
+$schemaSku = trim((string) ($product->sku ?? ''));
+
+if ($schemaSku === '' && $schemaIsVariant) {
+    $schemaSku = trim((string) $product->activeVariations->pluck('sku')->filter()->first());
+}
+
+$schemaInStock = $schemaIsVariant
+    ? $product->activeVariations->contains(static fn ($variation) => (int) $variation->stock > 0)
+    : ($product->stock === null || (int) $product->stock > 0);
+
+$schemaAvailability = $schemaInStock
+    ? 'https://schema.org/InStock'
+    : 'https://schema.org/OutOfStock';
+
+$schemaSeller = Schema::organization()
+    ->name('OpenSesame BD')
+    ->url(url('/'));
+
+if ($schemaIsVariant && $schemaRange && $schemaHighPrice > $schemaLowPrice) {
+    $schemaOffer = Schema::aggregateOffer()
+        ->lowPrice($schemaLowPrice)
+        ->highPrice($schemaHighPrice)
+        ->offerCount(max(1, $product->activeVariations->count()))
+        ->priceCurrency('BDT')
+        ->availability($schemaAvailability)
+        ->itemCondition('https://schema.org/NewCondition')
+        ->url($schemaUrl)
+        ->priceValidUntil(now()->addYear()->format('Y-m-d'))
+        ->seller($schemaSeller);
+} else {
+    $schemaOffer = Schema::offer()
+        ->price($schemaLowPrice)
+        ->priceCurrency('BDT')
+        ->availability($schemaAvailability)
+        ->itemCondition('https://schema.org/NewCondition')
+        ->url($schemaUrl)
+        ->priceValidUntil(now()->addYear()->format('Y-m-d'))
+        ->seller($schemaSeller);
+}
+
 $productSchema = Schema::product()
     ->name($product->name)
-    ->description(strip_tags($product->short_description ?: $product->meta_description ?: ''))
     ->image($schemaImages ?: [$seoProductImage])
     ->url($schemaUrl)
-    ->sku($product->sku ?: (string) $product->id)
-    ->brand(Schema::brand()->name($product->brand?->name ?? 'OpenSesame BD'))
-    ->category($product->category?->name ?? '')
     ->itemCondition('https://schema.org/NewCondition')
-    ->offers(
-        Schema::offer()
-            ->price($schemaPrice)
-            ->priceCurrency('BDT')
-            ->availability($product->stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock')
-            ->itemCondition('https://schema.org/NewCondition')
-            ->url($schemaUrl)
-            ->seller(Schema::organization()->name('OpenSesame BD')->url(url('/')))
-            ->priceValidUntil(now()->addYear()->format('Y-m-d'))
-    );
+    ->offers($schemaOffer);
+
+if ($schemaDescription !== '') {
+    $productSchema->description($schemaDescription);
+}
+
+if ($schemaSku !== '') {
+    $productSchema->sku($schemaSku);
+}
+
+if ($product->category) {
+    $productSchema->category($product->category->name);
+}
+
+$productSchema->brand(Schema::brand()->name($schemaBrandName));
+
+// AggregateRating / Review are intentionally omitted: the catalogue has no
+// genuine customer review data, and invented ratings violate Google's policy.
+
 echo $productSchema->toScript();
+
 $schemaBreadItems = [
     Schema::listItem()->position(1)->name('Home')->item(route('shop.home')),
 ];
@@ -608,7 +672,7 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                     <div class="tab-pane fade show active" id="tabDescription" role="tabpanel">
                         @if($product->description)
                             <div class="product-description" style="font-size:14.5px; line-height:1.8;">
-                                {!! $product->description !!}
+                                {!! \App\Support\Seo::normalizeHeadings($product->description) !!}
                             </div>
                         @else
                             <p class="text-muted mb-0">No description available for this product.</p>
@@ -632,18 +696,18 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                     <!-- Delivery Tab -->
                     <div class="tab-pane fade" id="tabDelivery" role="tabpanel">
                         @if($deliveryInfo)
-                            <div style="font-size:14.5px; line-height:1.8;">{!! $deliveryInfo !!}</div>
+                            <div style="font-size:14.5px; line-height:1.8;">{!! \App\Support\Seo::normalizeHeadings($deliveryInfo) !!}</div>
                         @else
                             <div class="row g-4" style="font-size:14px;">
                                 <div class="col-md-6">
-                                    <h6 class="fw-bold mb-3"><i class="fas fa-truck" style="color:var(--primary);"></i> Delivery Charges</h6>
+                                    <h2 class="fw-bold mb-3" style="font-size:16px;"><i class="fas fa-truck" style="color:var(--primary);"></i> Delivery Charges</h2>
                                     <table class="table table-sm mb-0">
                                         <tr><td>Inside Dhaka</td><td><strong>৳70</strong></td></tr>
                                         <tr><td>Outside Dhaka</td><td><strong>৳120</strong></td></tr>
                                     </table>
                                 </div>
                                 <div class="col-md-6">
-                                    <h6 class="fw-bold mb-3"><i class="fas fa-clock" style="color:var(--primary);"></i> Delivery Time</h6>
+                                    <h2 class="fw-bold mb-3" style="font-size:16px;"><i class="fas fa-clock" style="color:var(--primary);"></i> Delivery Time</h2>
                                     <ul style="padding-left:18px; line-height:2.2; margin:0;">
                                         <li>Inside Dhaka: 1–2 business days</li>
                                         <li>Outside Dhaka: 2–5 business days</li>
@@ -657,11 +721,11 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                     <!-- Return Policy Tab -->
                     <div class="tab-pane fade" id="tabReturn" role="tabpanel">
                         @if($returnInfo)
-                            <div style="font-size:14.5px; line-height:1.8;">{!! $returnInfo !!}</div>
+                            <div style="font-size:14.5px; line-height:1.8;">{!! \App\Support\Seo::normalizeHeadings($returnInfo) !!}</div>
                         @else
                             <div class="row g-4" style="font-size:14px;">
                                 <div class="col-md-6">
-                                    <h6 class="fw-bold mb-3"><i class="fas fa-undo text-danger me-2"></i>Return Conditions</h6>
+                                    <h2 class="fw-bold mb-3" style="font-size:16px;"><i class="fas fa-undo text-danger me-2"></i>Return Conditions</h2>
                                     <ul style="padding-left:18px; line-height:2.4; margin:0;">
                                         <li>Return request must be made within <strong>3 days</strong> of delivery</li>
                                         <li>Product must be <strong>unused</strong> and in original packaging</li>
@@ -671,7 +735,7 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                                     </ul>
                                 </div>
                                 <div class="col-md-6">
-                                    <h6 class="fw-bold mb-3"><i class="fas fa-exchange-alt text-danger me-2"></i>How to Return</h6>
+                                    <h2 class="fw-bold mb-3" style="font-size:16px;"><i class="fas fa-exchange-alt text-danger me-2"></i>How to Return</h2>
                                     <ol style="padding-left:18px; line-height:2.4; margin:0;">
                                         <li>Contact us with your order number to initiate a return</li>
                                         <li>Send a clear photo of the product issue</li>

@@ -35,7 +35,7 @@
         .flash-view-all:hover { background:rgba(255,255,255,0.18); color:#fff; }
         .flash-page-empty { text-align:center; padding:56px 20px; background:#fff; border-radius:14px; }
         .flash-page-empty i { font-size:44px; color:var(--primary); margin-bottom:12px; display:block; }
-        .flash-page-empty h5 { font-weight:700; color:var(--text-dark); }
+        .flash-page-empty h2 { font-weight:700; color:var(--text-dark); }
 
         /* Pagination + result summary sit on the gradient: keep them legible. */
         .flash-sale-page .app-pagination-summary p,
@@ -119,7 +119,7 @@
         @else
             <div class="flash-page-empty">
                 <i class="fas fa-bolt"></i>
-                <h5>No flash sale running right now</h5>
+                <h2 class="h5">No flash sale running right now</h2>
                 <p class="text-muted mb-3">Check back soon — new offers go live regularly.</p>
                 <a href="{{ route('shop.products') }}" class="btn"
                    style="background:var(--primary-gradient);color:#fff;padding:10px 24px;border-radius:6px;">

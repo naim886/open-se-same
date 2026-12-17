@@ -14,9 +14,9 @@
                 <i class="fas fa-check"></i>
             </div>
 
-            <h2 style="font-size:26px; font-weight:800; color:var(--text-dark); margin-bottom:8px;">
+            <h1 style="font-size:26px; font-weight:800; color:var(--text-dark); margin-bottom:8px;">
                 Order Placed Successfully! 🎉
-            </h2>
+            </h1>
             <p style="font-size:15px; color:var(--text-muted); margin-bottom:24px; line-height:1.7;">
                 Your order has been received and confirmed.<br>
                 Our team will contact you shortly.
@@ -33,7 +33,7 @@
             @if(session('order_details'))
             @php $details = session('order_details'); @endphp
             <div class="p-3 rounded mb-4 text-start" style="background:var(--bg-light); border:1px solid var(--border);">
-                <h6 class="fw-bold mb-3">Order Details</h6>
+                <h2 class="h6 fw-bold mb-3">Order Details</h2>
                 <table class="table table-sm mb-0" style="font-size:14px;">
                     <tr><td class="text-muted" style="width:120px;">Name:</td><td class="fw-semibold">{{ $details['customer_name'] ?? '' }}</td></tr>
                     <tr><td class="text-muted">Mobile:</td><td class="fw-semibold">{{ $details['customer_phone'] ?? '' }}</td></tr>

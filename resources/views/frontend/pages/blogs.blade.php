@@ -71,7 +71,7 @@ echo Schema::breadcrumbList()->itemListElement([
                 <div style="width:80px;height:80px;background:var(--primary-gradient);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
                     <i class="fas fa-search fa-2x" style="color:#fff;"></i>
                 </div>
-                <h5 class="fw-bold mb-2" style="color:var(--text-dark);">No blog posts found.</h5>
+                <h2 class="h5 fw-bold mb-2" style="color:var(--text-dark);">No blog posts found.</h2>
                 <p style="color:var(--text-muted);">{{ $search ? 'Try a different keyword.' : 'Check back soon!' }}</p>
                 @if($search)
                     <a href="{{ route('shop.blogs') }}" style="
@@ -146,9 +146,9 @@ echo Schema::breadcrumbList()->itemListElement([
                                 </div>
 
                                 <!-- Title -->
-                                <h5 class="fw-bold mb-2" style="color:var(--text-dark); font-size:16px; line-height:1.45;">
+                                <h2 class="fw-bold mb-2" style="color:var(--text-dark); font-size:16px; line-height:1.45;">
                                     {{ $blog->title }}
-                                </h5>
+                                </h2>
 
                                 <!-- Excerpt -->
                                 @if($blog->meta_description)

@@ -23,6 +23,7 @@
 
 <section class="checkout-section">
     <div class="container">
+        <h1 class="visually-hidden">Checkout</h1>
         @php
             $cart = session('cart', []);
             $cartCount = count($cart);
@@ -48,7 +49,7 @@
 
         @if(count($cart) === 0)
             <div class="text-center py-5">
-                <h5 class="text-muted">Your cart is empty.</h5>
+                <h2 class="h5 text-muted">Your cart is empty.</h2>
                 <a href="{{ route('shop.products') }}" class="btn-buy-now d-inline-block mt-3">Browse Products</a>
             </div>
         @else
@@ -65,7 +66,7 @@
                 <div class="col-lg-7">
                     <!-- Customer Info -->
                     <div class="checkout-card">
-                        <h5 class="checkout-card-title"><i class="fas fa-user"></i>Your Information</h5>
+                        <h2 class="checkout-card-title"><i class="fas fa-user"></i>Your Information</h2>
 
                         @auth
                         @php
@@ -129,7 +130,7 @@
 
                     <!-- Delivery Method -->
                     <div class="checkout-card">
-                        <h5 class="checkout-card-title"><i class="fas fa-truck"></i>Delivery Method</h5>
+                        <h2 class="checkout-card-title"><i class="fas fa-truck"></i>Delivery Method</h2>
                         <div class="row g-2">
                             <div class="col-6">
                                 <label class="delivery-option-card w-100 {{ $deliveryInitLocation == 1 ? 'active' : '' }}" id="co-inside">
@@ -158,7 +159,7 @@
 
                     <!-- Payment Method -->
                     <div class="checkout-card">
-                        <h5 class="checkout-card-title"><i class="fas fa-credit-card"></i>Payment Method</h5>
+                        <h2 class="checkout-card-title"><i class="fas fa-credit-card"></i>Payment Method</h2>
                         <div class="payment-method-list">
                             <label class="payment-method-card active">
                                 <input type="radio" name="payment_method" value="cod" checked>
@@ -198,7 +199,7 @@
                 <!-- Right: Order Summary -->
                 <div class="col-lg-5">
                     <div class="cart-summary-card" style="position:sticky; top:90px;">
-                        <h5 class="cart-summary-title">Order Summary</h5>
+                        <h2 class="cart-summary-title">Order Summary</h2>
 
                         <div class="order-summary-items">
                             @foreach($cart as $productId => $item)

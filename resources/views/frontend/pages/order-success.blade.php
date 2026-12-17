@@ -173,7 +173,7 @@
         @endif
 
         <div class="order-details">
-            <h5 class="mb-3"><i class="fas fa-clipboard-list me-2"></i>What's Next?</h5>
+            <h2 class="h5 mb-3"><i class="fas fa-clipboard-list me-2"></i>What's Next?</h2>
             <ul class="list-unstyled text-start">
                 <li class="mb-2"><i class="fas fa-phone text-success me-2"></i> Our team will call you within 2-4 hours</li>
                 <li class="mb-2"><i class="fas fa-calendar-check text-info me-2"></i> We'll schedule a convenient delivery time</li>

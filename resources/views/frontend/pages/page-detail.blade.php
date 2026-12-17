@@ -74,7 +74,7 @@ echo Schema::breadcrumbList()->itemListElement([
                     <div class="cms-page-body">
                         @if($page->description)
                             <div class="page-content">
-                                {!! $page->description !!}
+                                {!! \App\Support\Seo::normalizeHeadings($page->description) !!}
                             </div>
                         @else
                             <div class="cms-empty-content">

@@ -99,8 +99,9 @@ final class Seo
     /**
      * Render stored rich SEO content safely for the page body.
      *
-     * `$singleH1` demotes any H1 inside the content to H2 so pages that already
-     * have their own H1 (homepage, category, brand) keep exactly one H1.
+     * The first H1 inside the content is preserved (and the page's own heading
+     * is demoted by the view) so H1 is fully supported while every page still
+     * keeps exactly one H1. Any extra H1s in the same block become H2.
      */
     public static function content(?string $html, bool $singleH1 = true): string
     {
@@ -110,11 +111,114 @@ final class Seo
             return '';
         }
 
-        if ($singleH1) {
-            $html = (string) preg_replace('/<(\/?)h1(\s[^>]*)?>/i', '<$1h2$2>', $html);
+        if (! $singleH1) {
+            return $html;
         }
 
-        return $html;
+        $keepCurrentH1 = false;
+        $usedH1        = false;
+
+        return (string) preg_replace_callback(
+            '/<(\/?)h1(\s[^>]*)?>/i',
+            static function (array $match) use (&$keepCurrentH1, &$usedH1): string {
+                if ($match[1] === '/') {
+                    if ($keepCurrentH1) {
+                        $keepCurrentH1 = false;
+
+                        return '</h1>';
+                    }
+
+                    return '</h2>';
+                }
+
+                if (! $usedH1) {
+                    $usedH1        = true;
+                    $keepCurrentH1 = true;
+
+                    return $match[0];
+                }
+
+                $keepCurrentH1 = false;
+
+                return '<h2' . ($match[2] ?? '') . '>';
+            },
+            $html
+        );
+    }
+
+    /**
+     * Whether sanitised content actually contains an H1 heading.
+     */
+    public static function hasH1(?string $html): bool
+    {
+        return (bool) preg_match('/<h1(?:\s[^>]*)?>/i', (string) $html);
+    }
+
+    /**
+     * Re-level headings inside admin/CMS HTML so a content fragment never
+     * introduces another H1 or skips levels (H1 -> H4 etc.).
+     *
+     * Heading hierarchy is normalised sequentially starting at $baseLevel
+     * (H1 -> H2, nested headings H2 -> H3, ...). When a tag changes, the
+     * original Bootstrap heading class (h3, h4, ...) is added so the visual
+     * size of the content stays exactly as the admin designed it.
+     */
+    public static function normalizeHeadings(?string $html, int $baseLevel = 2): string
+    {
+        $html = (string) $html;
+
+        if ($html === '' || ! preg_match('/<h[1-6]\b/i', $html)) {
+            return $html;
+        }
+
+        $base  = max(1, min(6, $baseLevel));
+        $stack = [];
+
+        return (string) preg_replace_callback(
+            '#<h([1-6])([^>]*)>(.*?)</h\1>#is',
+            static function (array $match) use (&$stack, $base): string {
+                $level = (int) $match[1];
+
+                while ($stack !== [] && $level <= $stack[array_key_last($stack)]['original']) {
+                    array_pop($stack);
+                }
+
+                $target = $stack === []
+                    ? $base
+                    : min(6, $stack[array_key_last($stack)]['target'] + 1);
+
+                $stack[] = ['original' => $level, 'target' => $target];
+
+                if ($target === $level) {
+                    return $match[0];
+                }
+
+                $attributes = (string) $match[2];
+                $sizeClass  = 'h' . $level;
+
+                if (preg_match('/\bclass=(["\'])(.*?)\1/is', $attributes)) {
+                    $attributes = (string) preg_replace_callback(
+                        '/\bclass=(["\'])(.*?)\1/is',
+                        static function (array $classMatch) use ($sizeClass): string {
+                            $classes = preg_split('/\s+/', trim($classMatch[2])) ?: [];
+
+                            if (! in_array($sizeClass, $classes, true)) {
+                                array_unshift($classes, $sizeClass);
+                            }
+
+                            return 'class=' . $classMatch[1] . implode(' ', $classes) . $classMatch[1];
+                        },
+                        $attributes,
+                        1
+                    );
+                } else {
+                    $attributes .= ' class="' . $sizeClass . '"';
+                }
+
+                return '<h' . $target . $attributes . '>' . $match[3] . '</h' . $target . '>';
+            },
+            $html
+        );
     }
 
     private static function normaliseUrl(string $url): string

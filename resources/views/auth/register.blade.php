@@ -85,7 +85,7 @@
                 </a>
             </div>
 
-            <div class="auth-title">Create Your Account</div>
+            <h1 class="auth-title">Create Your Account</h1>
             <div class="auth-subtitle">Track orders, manage your profile and shop smarter</div>
 
             @if($errors->any())

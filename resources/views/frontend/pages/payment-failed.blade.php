@@ -14,7 +14,7 @@
                             <i class="fas fa-times" style="font-size:30px;color:#dc3545;"></i>
                         </div>
 
-                        <h3 class="fw-bold mb-2" style="color:var(--text-dark);font-size:22px;">Payment Failed</h3>
+                        <h1 class="fw-bold mb-2" style="color:var(--text-dark);font-size:22px;">Payment Failed</h1>
 
                         <p style="color:var(--text-muted);font-size:14px;line-height:1.7;margin-bottom:20px;">
                             {{ $message }}
