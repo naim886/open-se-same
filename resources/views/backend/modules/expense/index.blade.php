@@ -237,9 +237,16 @@
 @push('scripts')
 <script>
 function confirmDelete(id) {
-    if (confirm('Are you sure you want to delete this expense? This cannot be undone.')) {
-        document.getElementById('del-' + id).submit();
-    }
+    window.swalConfirmAction({
+        title: 'Delete expense?',
+        text: 'Are you sure you want to delete this expense? This cannot be undone.',
+        icon: 'warning',
+        confirmButtonText: 'Yes, delete it'
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            document.getElementById('del-' + id).submit();
+        }
+    });
 }
 </script>
 @endpush

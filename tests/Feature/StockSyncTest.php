@@ -328,12 +328,15 @@ class StockSyncTest extends TestCase
             ->assertOk()
             ->assertSee('Stock Sync with External App')
             ->assertSee('Sync All Stock')
-            ->assertSee('STOCK_SYNC_BASE_URL');
+            ->assertSee('STOCK_SYNC_BASE_URL')
+            ->assertSee('data-confirm-title="Sync all stock?"', false)
+            ->assertSee('window.swalConfirmAction', false);
 
         $this->actingAs($admin)
             ->get(route('product.edit', $this->product($this->category(), ['sku' => 'EDIT-SKU-1'])->id))
             ->assertOk()
-            ->assertSee('Sync Stock');
+            ->assertSee('Sync Stock')
+            ->assertSee('data-confirm-title="Sync product stock?"', false);
 
         $this->enableStockSync();
         Queue::fake();

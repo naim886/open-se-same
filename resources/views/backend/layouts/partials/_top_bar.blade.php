@@ -61,8 +61,126 @@
     .swal2-toast .swal2-html-container {
         color: var(--theme-text-color, #E4F5EC) !important;
     }
+    .swal2-popup.swal-admin-popup {
+        background: var(--bg-surface, #171717) !important;
+        color: var(--theme-text-color, #E4F5EC) !important;
+        border: 1px solid var(--border-subtle, rgba(255, 255, 255, .10)) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, .55) !important;
+        padding: 26px 24px 22px !important;
+    }
+    .swal2-popup.swal-admin-popup .swal2-title {
+        color: var(--theme-text-color, #E4F5EC) !important;
+        font-size: 20px !important;
+        font-weight: 700 !important;
+    }
+    .swal2-popup.swal-admin-popup .swal2-html-container {
+        color: rgba(228, 245, 236, .78) !important;
+        font-size: 14px !important;
+        line-height: 1.65 !important;
+        margin-top: 8px !important;
+    }
+    .swal2-popup.swal-admin-popup .swal2-actions {
+        gap: 10px;
+        margin-top: 22px !important;
+    }
+    .swal2-popup.swal-admin-popup .swal2-styled {
+        border-radius: 8px !important;
+        padding: 9px 20px !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+    .swal2-popup.swal-admin-popup .swal2-icon {
+        margin: 0 auto 14px !important;
+    }
 </style>
 @push('scripts')
+    <script>
+        // Shared SweetAlert2 helpers for the admin panel.
+        window.swalToast = function (message, icon) {
+            return Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: icon || 'success',
+                title: message,
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+        };
+
+        window.swalNotice = function (title, message, icon) {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: icon || 'info',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#027B50',
+                customClass: { popup: 'swal-admin-popup' }
+            });
+        };
+
+        window.swalConfirmAction = function (options) {
+            options = options || {};
+
+            return Swal.fire({
+                title: options.title || 'Please confirm',
+                text: options.text || '',
+                icon: options.icon || 'warning',
+                showCancelButton: true,
+                confirmButtonText: options.confirmButtonText || 'Yes, continue',
+                cancelButtonText: options.cancelButtonText || 'Cancel',
+                confirmButtonColor: options.confirmButtonColor || '#027B50',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                focusCancel: true,
+                customClass: { popup: 'swal-admin-popup' }
+            });
+        };
+
+        // Upgrade every admin confirmation to a SweetAlert2 dialog:
+        // forms with data-confirm="..." or an inline onsubmit="return confirm('...')".
+        (function () {
+            function extractConfirmMessage(onsubmit) {
+                var match = onsubmit.match(/confirm\(\s*(['"])((?:\\[\s\S]|(?!\1)[\s\S])*?)\1\s*\)/);
+                if (!match) return null;
+
+                return match[2].replace(/\\(['"\\])/g, '$1');
+            }
+
+            document.addEventListener('submit', function (event) {
+                var form = event.target;
+                if (!form || form.tagName !== 'FORM') return;
+
+                var message = form.getAttribute('data-confirm');
+
+                if (!message) {
+                    var onsubmit = form.getAttribute('onsubmit') || '';
+                    if (/\bconfirm\s*\(/.test(onsubmit)) {
+                        message = extractConfirmMessage(onsubmit);
+                    }
+                }
+
+                if (!message) return;
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                window.swalConfirmAction({
+                    title: form.getAttribute('data-confirm-title') || 'Please confirm',
+                    text: message,
+                    icon: form.getAttribute('data-confirm-icon') || 'warning',
+                    confirmButtonText: form.getAttribute('data-confirm-button') || 'Yes, continue',
+                    cancelButtonText: form.getAttribute('data-confirm-cancel') || 'Cancel'
+                }).then(function (result) {
+                    if (!result.isConfirmed) return;
+                    HTMLFormElement.prototype.submit.call(form);
+                });
+            }, true);
+        })();
+    </script>
+
     <script>
         $('#logout-button').on('click', function (e) {
             e.preventDefault();

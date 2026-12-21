@@ -94,7 +94,10 @@
             <div class="d-flex justify-content-end gap-2 mb-3 flex-wrap">
                 @can('stock_sync.update')
                     <form action="{{ route('stock-sync.all') }}" method="POST" class="d-inline"
-                          onsubmit="return confirm('Pull all stock from the external stock app and update matching SKUs in the shop?');">
+                          data-confirm="Pull all stock from the external stock app and update matching SKUs in the shop?"
+                          data-confirm-title="Sync all stock?"
+                          data-confirm-icon="question"
+                          data-confirm-button="Yes, sync now">
                         @csrf
                         <button type="submit" class="btn theme-button-outline">
                             <i class="fa fa-sync-alt"></i> Sync All Stock
@@ -243,7 +246,11 @@
                                         <i class="fas fa-edit"></i>
                                     </a>
                                     @can('stock_sync.update')
-                                        <form action="{{ route('product.sync-stock', $product->id) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('product.sync-stock', $product->id) }}" method="POST" class="d-inline"
+                                              data-confirm="Pull the latest stock for &quot;{{ $product->name }}&quot; from the external stock app?"
+                                              data-confirm-title="Sync product stock?"
+                                              data-confirm-icon="question"
+                                              data-confirm-button="Yes, sync stock">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-secondary" title="Sync stock with external app">
                                                 <i class="fas fa-sync-alt"></i>

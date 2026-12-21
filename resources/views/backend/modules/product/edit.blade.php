@@ -30,7 +30,10 @@
                 </small>
                 @can('stock_sync.update')
                     <form action="{{ route('product.sync-stock', $product->id) }}" method="POST" class="d-inline"
-                          onsubmit="return confirm('Pull the latest stock for this product from the external stock app?');">
+                          data-confirm="Pull the latest stock for this product from the external stock app?"
+                          data-confirm-title="Sync product stock?"
+                          data-confirm-icon="question"
+                          data-confirm-button="Yes, sync stock">
                         @csrf
                         <button type="submit" class="btn btn-sm theme-button-outline">
                             <i class="fa fa-sync-alt"></i> Sync Stock
@@ -561,13 +564,13 @@
                     attributes.push({ nameId, nameText, values });
                 } else if (nameId || (valueIds && valueIds.length)) {
                     hasErrors = true;
-                    alert('Please select both attribute name and values for all attributes.');
+                    if (typeof swalToast === 'function') { swalToast('Please select both attribute name and values for all attributes.', 'warning'); } else { alert('Please select both attribute name and values for all attributes.'); }
                     return false;
                 }
             });
 
             if (hasErrors) return;
-            if (!attributes.length) { alert('Please add at least one attribute.'); return; }
+            if (!attributes.length) { if (typeof swalToast === 'function') { swalToast('Please add at least one attribute.', 'warning'); } else { alert('Please add at least one attribute.'); } return; }
 
             let combinations = [[]];
             attributes.forEach(function (attr) {

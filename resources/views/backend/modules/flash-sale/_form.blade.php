@@ -236,7 +236,7 @@ $preloadedProducts = isset($flashSale)
     // ── Add by Category ───────────────────────────────────────────
     window.addByCategory = function() {
         var categoryId = document.getElementById('categorySelect').value;
-        if (!categoryId) { alert('Please select a category first.'); return; }
+        if (!categoryId) { if (typeof swalToast === 'function') { swalToast('Please select a category first.', 'warning'); } else { alert('Please select a category first.'); } return; }
         var btn = document.getElementById('addCategoryBtn');
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading…';
@@ -250,14 +250,14 @@ $preloadedProducts = isset($flashSale)
             .then(function(data) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-plus-circle"></i> Add All';
-                if (!data.length) { alert('No new products found in this category.'); return; }
+                if (!data.length) { if (typeof swalToast === 'function') { swalToast('No new products found in this category.', 'info'); } else { alert('No new products found in this category.'); } return; }
                 data.forEach(function(p) { addProduct(p); });
                 renderTable();
             })
             .catch(function() {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-plus-circle"></i> Add All';
-                alert('Failed to load products. Please try again.');
+                if (typeof swalToast === 'function') { swalToast('Failed to load products. Please try again.', 'error'); } else { alert('Failed to load products. Please try again.'); }
             });
     };
 

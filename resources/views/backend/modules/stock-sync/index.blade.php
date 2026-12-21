@@ -17,7 +17,10 @@
                     <div class="d-flex gap-2 flex-wrap">
                         @can('stock_sync.update')
                             <form action="{{ route('stock-sync.all') }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Pull all stock from the external stock app and update matching SKUs in the shop?');">
+                                  data-confirm="Pull all stock from the external stock app and update matching SKUs in the shop?"
+                                  data-confirm-title="Sync all stock?"
+                                  data-confirm-icon="question"
+                                  data-confirm-button="Yes, sync now">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-primary">
                                     <i class="fas fa-rotate me-1"></i>Sync All Stock
