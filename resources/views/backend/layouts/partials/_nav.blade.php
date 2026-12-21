@@ -43,7 +43,7 @@
                 @endif
             @endif
 
-            @if($canAny(['products.view', 'categories.view', 'brands.view', 'specifications.view', 'attributes.view']))
+            @if($canAny(['products.view', 'stock_sync.view', 'categories.view', 'brands.view', 'specifications.view', 'attributes.view']))
                 <div class="sb-sidenav-menu-heading">Catalog</div>
 
                 @if($adminUser?->can('products.view'))
@@ -51,6 +51,14 @@
                     <a class="nav-link {{ request()->routeIs('product.*') ? 'active' : '' }}" href="{{ route('product.index') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                         Products
+                    </a>
+                @endif
+
+                @if($adminUser?->can('stock_sync.view'))
+                    <!-- Stock Sync -->
+                    <a class="nav-link {{ request()->routeIs('stock-sync.*') ? 'active' : '' }}" href="{{ route('stock-sync.index') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-sync-alt"></i></div>
+                        Stock Sync
                     </a>
                 @endif
 

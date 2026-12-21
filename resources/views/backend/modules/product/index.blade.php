@@ -3,6 +3,13 @@
     <div class="row justify-content-center my-5">
         <div class="col-lg-12">
 
+            @if(session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger">{{ session('error') }}</div>
+            @endif
+
             {{-- Advanced product filters --}}
             <div class="card mb-3">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -84,7 +91,16 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-end mb-3">
+            <div class="d-flex justify-content-end gap-2 mb-3 flex-wrap">
+                @can('stock_sync.update')
+                    <form action="{{ route('stock-sync.all') }}" method="POST" class="d-inline"
+                          onsubmit="return confirm('Pull all stock from the external stock app and update matching SKUs in the shop?');">
+                        @csrf
+                        <button type="submit" class="btn theme-button-outline">
+                            <i class="fa fa-sync-alt"></i> Sync All Stock
+                        </button>
+                    </form>
+                @endcan
                 <a href="{{ route('product.import') }}" class="btn theme-button-outline">
                     <i class="fa fa-upload"></i> Import CSV
                 </a>
@@ -226,6 +242,14 @@
                                     <a href="{{route('product.edit', $product->id)}}" class="btn btn-sm btn-warning">
                                         <i class="fas fa-edit"></i>
                                     </a>
+                                    @can('stock_sync.update')
+                                        <form action="{{ route('product.sync-stock', $product->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-secondary" title="Sync stock with external app">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </button>
+                                        </form>
+                                    @endcan
                                     <form action="{{route('product.destroy', $product->id)}}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this product?')">
                                         @csrf
                                         @method('DELETE')

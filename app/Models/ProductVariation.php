@@ -13,6 +13,10 @@ class ProductVariation extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'stock_synced_at' => 'datetime',
+    ];
+
     public const VARIATION_IMAGE_PATH       = '/uploads/products/variations/';
     public const VARIATION_IMAGE_THUMB_PATH = '/uploads/products/variations/thumbs/';
     public const VARIATION_IMAGE_WIDTH      = 800;

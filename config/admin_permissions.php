@@ -77,6 +77,15 @@ return [
             ],
         ],
 
+        'stock_sync' => [
+            'label' => 'Stock Sync',
+            'icon'  => 'sync-alt',
+            'permissions' => [
+                'view'   => 'View stock sync log',
+                'update' => 'Sync stock with external app',
+            ],
+        ],
+
         'categories' => [
             'label' => 'Categories',
             'icon'  => 'tags',
@@ -328,6 +337,9 @@ return [
 
         'product.import'       => 'products.import',
         'product.import.store' => 'products.import',
+        'product.sync-stock'   => 'stock_sync.update',
+        'stock-sync.index'     => 'stock_sync.view',
+        'stock-sync.all'       => 'stock_sync.update',
 
         'customers.export'         => 'customers.export',
         'customers.order-source'   => 'customers.update',
@@ -400,6 +412,7 @@ return [
         'order'           => 'orders',
         'customers'       => 'customers',
         'product'         => 'products',
+        'stock-sync'      => 'stock_sync',
         'category'        => 'categories',
         'brand'           => 'brands',
         'attribute-name'  => 'attributes',
@@ -468,6 +481,7 @@ return [
             'customers.view', 'customers.update', 'customers.export',
             'customers.tags', 'customers.notes',
             'products.view', 'products.create', 'products.update', 'products.import',
+            'stock_sync.view', 'stock_sync.update',
             'categories.*', 'brands.*', 'attributes.*', 'specifications.*',
             'banners.*', 'flash_sales.*', 'top_selling.*', 'coupons.*',
             'homepage.view', 'homepage.update',

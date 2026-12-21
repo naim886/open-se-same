@@ -360,6 +360,8 @@ class Order extends Model
                                 ->where('id', $variationId)
                                 ->where('stock', '<', 0)
                                 ->update(['stock' => 0]);
+
+                            $this->queueStockSyncAfterChange((int) $variationId, 0);
                         } else {
                             $productId = $it['product_id'];
                             $product = Product::find($productId);
@@ -555,6 +557,25 @@ class Order extends Model
     }
 
     /**
+     * Queue a stock push to the external stock app after a bulk DB stock change.
+     * The service ignores this when sync is disabled and reads the fresh stock.
+     */
+    private function queueStockSyncAfterChange(int $variationId = 0, int $productId = 0): void
+    {
+        try {
+            $service = app(\App\Services\StockSync\StockSyncService::class);
+
+            if ($variationId > 0) {
+                $service->queuePushVariationId($variationId);
+            } elseif ($productId > 0) {
+                $service->queuePushProductId($productId);
+            }
+        } catch (\Throwable $e) {
+            app_error_log('Order Stock Sync', $e);
+        }
+    }
+
+    /**
      * Restore stock for every item currently on this order.
      * Use when transitioning TO cancelled or returned.
      */
@@ -571,11 +592,13 @@ class Order extends Model
                     DB::table('product_variations')
                         ->where('id', $item->variation_id)
                         ->increment('stock', $qty);
+                    $this->queueStockSyncAfterChange((int) $item->variation_id, 0);
                 } else {
                     DB::table('products')
                         ->where('id', $item->product_id)
                         ->whereNotNull('stock')
                         ->increment('stock', $qty);
+                    $this->queueStockSyncAfterChange(0, (int) $item->product_id);
                 }
             } catch (\Throwable $e) {
                 app_error_log('Order Stock Restore', $e);
@@ -605,6 +628,7 @@ class Order extends Model
                         ->where('id', $item->variation_id)
                         ->where('stock', '<', 0)
                         ->update(['stock' => 0]);
+                    $this->queueStockSyncAfterChange((int) $item->variation_id, 0);
                 } else {
                     DB::table('products')
                         ->where('id', $item->product_id)
@@ -615,6 +639,7 @@ class Order extends Model
                         ->where('id', $item->product_id)
                         ->where('stock', '<', 0)
                         ->update(['stock' => 0]);
+                    $this->queueStockSyncAfterChange(0, (int) $item->product_id);
                 }
             } catch (\Throwable $e) {
                 app_error_log('Order Stock Decrement', $e);
@@ -638,11 +663,13 @@ class Order extends Model
                     DB::table('product_variations')
                         ->where('id', $vid)
                         ->increment('stock', $qty);
+                    $this->queueStockSyncAfterChange($vid, 0);
                 } elseif ($pid > 0) {
                     DB::table('products')
                         ->where('id', $pid)
                         ->whereNotNull('stock')
                         ->increment('stock', $qty);
+                    $this->queueStockSyncAfterChange(0, $pid);
                 }
             } catch (\Throwable $e) {
                 app_error_log('Order Stock Restore Item', $e);
@@ -670,6 +697,7 @@ class Order extends Model
                         ->where('id', $vid)
                         ->where('stock', '<', 0)
                         ->update(['stock' => 0]);
+                    $this->queueStockSyncAfterChange($vid, 0);
                 } elseif ($pid > 0) {
                     DB::table('products')
                         ->where('id', $pid)
@@ -680,6 +708,7 @@ class Order extends Model
                         ->where('id', $pid)
                         ->where('stock', '<', 0)
                         ->update(['stock' => 0]);
+                    $this->queueStockSyncAfterChange(0, $pid);
                 }
             } catch (\Throwable $e) {
                 app_error_log('Order Stock Decrement Item', $e);

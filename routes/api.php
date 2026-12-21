@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\Api\GoogleMerchantFeedController;
 use App\Http\Controllers\Api\MobileApiController;
+use App\Http\Controllers\StockSyncWebhookController;
 use Illuminate\Support\Facades\Route;
+
+// External stock management app webhook (authenticated by X-Stock-Sync-Key / Bearer token).
+Route::post('/stock-sync/webhook', [StockSyncWebhookController::class, 'handle']);
 
 /*
 |--------------------------------------------------------------------------

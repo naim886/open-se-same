@@ -140,7 +140,10 @@ Route::group(['middleware' => ['auth', 'admin.permission'], 'prefix' => 'admin']
     // captured by /product/{product}).
     Route::get('product/import', [ProductController::class, 'importForm'])->name('product.import');
     Route::post('product/import', [ProductController::class, 'importCsv'])->name('product.import.store');
+    Route::post('product/{product}/sync-stock', [\App\Http\Controllers\Backend\StockSyncController::class, 'syncProduct'])->name('product.sync-stock');
     Route::resource('product', ProductController::class);
+    Route::get('stock-sync', [\App\Http\Controllers\Backend\StockSyncController::class, 'index'])->name('stock-sync.index');
+    Route::post('stock-sync/all', [\App\Http\Controllers\Backend\StockSyncController::class, 'syncAll'])->name('stock-sync.all');
     Route::resource('expense', ExpenseController::class);
     Route::resource('attribute-name', AttributeNameController::class);
     Route::resource('attribute-value', AttributeValueController::class);

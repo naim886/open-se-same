@@ -25,6 +25,7 @@ class Product extends Model
     protected $casts = [
         'key_benefits'          => 'array',
         'low_stock_notified_at' => 'datetime',
+        'stock_synced_at'       => 'datetime',
     ];
 
     /**

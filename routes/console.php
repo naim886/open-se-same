@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Regenerate sitemap daily at 02:00 AM
 Schedule::command('sitemap:generate')->dailyAt('02:00');
+
+// Pull stock updates from the external stock management app every 5 minutes.
+Schedule::command('stock-sync:pull')->everyFiveMinutes()->withoutOverlapping();

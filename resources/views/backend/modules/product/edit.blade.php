@@ -15,6 +15,30 @@
 @section('content')
     <div class="row justify-content-center my-5">
         <div class="col-lg-8">
+
+            @if(session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger">{{ session('error') }}</div>
+            @endif
+
+            <div class="d-flex justify-content-end align-items-center gap-2 mb-3 flex-wrap">
+                <small class="text-muted" style="font-size:12px;">
+                    SKU: <code>{{ $product->sku ?: '—' }}</code>
+                    · Stock sync: {{ $product->stock_sync_status ?: 'never' }}@if($product->stock_synced_at) ({{ $product->stock_synced_at->format('Y-m-d H:i') }})@endif
+                </small>
+                @can('stock_sync.update')
+                    <form action="{{ route('product.sync-stock', $product->id) }}" method="POST" class="d-inline"
+                          onsubmit="return confirm('Pull the latest stock for this product from the external stock app?');">
+                        @csrf
+                        <button type="submit" class="btn btn-sm theme-button-outline">
+                            <i class="fa fa-sync-alt"></i> Sync Stock
+                        </button>
+                    </form>
+                @endcan
+            </div>
+
             {{html()->modelForm($product, 'PATCH', route('product.update', $product->id))->acceptsFiles()->id('productForm')->attribute('novalidate', 'novalidate')->open()}}
             <fieldset>
                 <legend>{{$cms_content['page_title'] ?? null }}</legend>

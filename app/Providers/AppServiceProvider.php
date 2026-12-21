@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Product;
+use App\Models\ProductVariation;
+use App\Observers\ProductObserver;
+use App\Observers\ProductVariationObserver;
 use App\Support\AdminPermission;
 use App\View\Composers\FrontendComposer;
 use Illuminate\Pagination\Paginator;
@@ -37,5 +41,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Share $footerPages to every frontend layout view
         View::composer('frontend.layouts.app', FrontendComposer::class);
+
+        // Push local stock changes to the external stock management app.
+        Product::observe(ProductObserver::class);
+        ProductVariation::observe(ProductVariationObserver::class);
     }
 }
