@@ -49,6 +49,12 @@
                     <div class="col-lg-6 mb-4 position-relative">
                         {{html()->label('Brand logo (400px X 400px)', 'logo')}}
                         {{html()->file('logo')->class('form-control')}}
+                        <div class="mt-2">
+                            {{html()->label('Logo Alt Text', 'logo_alt')->class('form-label')}}
+                            {{html()->text('logo_alt')->value(old('logo_alt'))->placeholder('Describe the brand logo')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the brand name.</small>
+                            @error('logo_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         <div class="brand-logo-display-area mt-4" style="display: none">
                             <img src="" alt="" class="img-fluid">
                         </div>
@@ -59,6 +65,12 @@
                     <div class="col-lg-6 mb-4 position-relative">
                         {{html()->label('Brand banner (1920px X 480px)', 'banner')}}
                         {{html()->file('banner')->class('form-control')}}
+                        <div class="mt-2">
+                            {{html()->label('Banner Alt Text', 'banner_alt')->class('form-label')}}
+                            {{html()->text('banner_alt')->value(old('banner_alt'))->placeholder('Describe the brand banner')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the brand name.</small>
+                            @error('banner_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         <div class="brand-banner-display-area mt-4" style="display: none">
                             <img src="" alt="" class="img-fluid">
                         </div>
@@ -69,6 +81,12 @@
                     <div class="col-lg-6 mb-4 position-relative">
                         {{html()->label('Brand mobile banner (770px X 430px)', 'mobile_banner')}}
                         {{html()->file('mobile_banner')->class('form-control')}}
+                        <div class="mt-2">
+                            {{html()->label('Mobile Banner Alt Text', 'mobile_banner_alt')->class('form-label')}}
+                            {{html()->text('mobile_banner_alt')->value(old('mobile_banner_alt'))->placeholder('Describe the mobile brand banner')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the brand name.</small>
+                            @error('mobile_banner_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         <div class="brand-mobile-banner-display-area mt-4" style="display: none">
                             <img src="" alt="" class="img-fluid">
                         </div>

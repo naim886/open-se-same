@@ -114,7 +114,7 @@
                         @if(in_array($ext, ['jpg','jpeg','png','gif']))
                             <a href="{{ Storage::url($expense->attachment) }}" target="_blank">
                                 <img src="{{ Storage::url($expense->attachment) }}"
-                                     class="img-fluid rounded" style="max-height:250px;" alt="attachment">
+                                     class="img-fluid rounded" style="max-height:250px;" alt="{{ $expense->attachment_title ?: 'Expense attachment' }}">
                             </a>
                         @else
                             <div style="font-size:64px;" class="mb-3">

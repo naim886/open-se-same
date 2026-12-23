@@ -109,7 +109,7 @@ foreach ($blogs as $blog) {
                             <!-- Thumbnail -->
                             <div style="position:relative; overflow:hidden;">
                                 @if($blog->cover_photo)
-                                    <img src="{{ asset('storage/' . $blog->cover_photo) }}" alt="{{ $blog->title }}"
+                                    <img src="{{ asset('storage/' . $blog->cover_photo) }}" alt="{{ $blog->cover_photo_alt ?: $blog->title }}"
                                          loading="lazy" decoding="async"
                                          style="width:100%; height:210px; object-fit:cover; display:block; transition:transform 0.4s ease;"
                                          onmouseover="this.style.transform='scale(1.06)'"

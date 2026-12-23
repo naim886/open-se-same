@@ -28,7 +28,9 @@ class UpdateBannerRequest extends FormRequest
             'button_text' => 'nullable|string|max:50',
             'button_url'  => 'nullable|string|max:255',
             'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image_alt'   => 'nullable|string|max:255',
             'mobile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'mobile_image_alt' => 'nullable|string|max:255',
             'sort_order'  => 'required|integer|min:1',
             'status'      => 'required|integer|in:' . Banner::STATUS_ACTIVE . ',' . Banner::STATUS_INACTIVE,
         ];

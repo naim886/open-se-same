@@ -79,6 +79,9 @@ class Category extends Model
             'sort_order'        => $request->input('sort_order'),
             'discount_percent'  => $request->filled('discount_percent') ? min(100, max(0, (float) $request->input('discount_percent'))) : null,
             'category_id'       => $this->resolveParentId($request),
+            'icon_alt'          => trim((string) $request->input('icon_alt')) ?: null,
+            'banner_alt'        => trim((string) $request->input('banner_alt')) ?: null,
+            'mobile_banner_alt' => trim((string) $request->input('mobile_banner_alt')) ?: null,
         ];
 
         if ($request->hasFile('icon')) {
@@ -149,6 +152,9 @@ class Category extends Model
             'sort_order'        => $request->input('sort_order'),
             'discount_percent'  => $request->filled('discount_percent') ? min(100, max(0, (float) $request->input('discount_percent'))) : null,
             'category_id'       => $this->resolveParentId($request),
+            'icon_alt'          => trim((string) $request->input('icon_alt')) ?: null,
+            'banner_alt'        => trim((string) $request->input('banner_alt')) ?: null,
+            'mobile_banner_alt' => trim((string) $request->input('mobile_banner_alt')) ?: null,
         ];
 
         // Handle icon upload and delete old icon if new one is uploaded

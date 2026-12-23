@@ -26,20 +26,34 @@
     }
     .gallery-tile {
         position: relative;
-        width: 110px;
-        height: 110px;
+        width: 150px;
         border-radius: 8px;
         overflow: hidden;
         border: 1px solid var(--border-subtle, rgba(255, 255, 255, .10));
         background: var(--bg-surface-alt, #121212);
-        touch-action: none;
+        display: flex;
+        flex-direction: column;
     }
     .gallery-tile img {
         width: 100%;
-        height: 100%;
+        height: 110px;
         object-fit: cover;
         display: block;
         pointer-events: none;
+    }
+    .gallery-tile-alt {
+        width: 100%;
+        border: 0;
+        border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, .10));
+        background: #fff;
+        color: #111;
+        font-size: 11px;
+        line-height: 1.3;
+        padding: 5px 7px;
+        outline: none;
+    }
+    .gallery-tile-alt:focus {
+        box-shadow: inset 0 0 0 1px var(--accent, #04A871);
     }
     .gallery-tile.is-dragging {
         opacity: .5;
@@ -109,13 +123,14 @@
 <div class="col-12 mb-4">
     <div class="gallery-editor">
         <div class="gallery-editor-head">
-            Product images <small>— drag to reorder, × to delete. Newly picked files join the same list.</small>
+            Product images <small>— drag to reorder, × to delete, add alt text below each image. Newly picked files join the same list.</small>
         </div>
         <div class="gallery-sortable" id="galleryItems">
             @foreach($existingPhotos as $photo)
                 <div class="gallery-tile" data-gallery-item data-photo-id="{{ $photo->id }}">
                     <span class="gallery-handle" data-gallery-drag title="Drag to reorder">⠿</span>
                     <img src="{{ asset('storage/' . $photo->photo_path) }}" alt="{{ $photo->alt_text ?? 'Gallery image' }}">
+                    <input type="text" name="gallery_alts[{{ $photo->id }}]" value="{{ $photo->alt_text }}" class="gallery-tile-alt" placeholder="Alt text" aria-label="Image alt text">
                     <input type="hidden" name="gallery_order[]" value="photo:{{ $photo->id }}">
                     <button type="button" class="gallery-remove" data-remove-photo title="Delete this image">&times;</button>
                 </div>
@@ -222,6 +237,13 @@
         img.alt = '';
         img.src = entry.url;
 
+        var altInput = document.createElement('input');
+        altInput.type = 'text';
+        altInput.name = 'gallery_new_alts[' + entry.index + ']';
+        altInput.className = 'gallery-tile-alt';
+        altInput.placeholder = 'Alt text';
+        altInput.setAttribute('aria-label', 'Image alt text');
+
         var badge = document.createElement('span');
         badge.className = 'gallery-tile-badge';
         badge.textContent = 'New';
@@ -240,6 +262,7 @@
 
         tile.appendChild(handle);
         tile.appendChild(img);
+        tile.appendChild(altInput);
         tile.appendChild(badge);
         tile.appendChild(remove);
         tile.appendChild(order);

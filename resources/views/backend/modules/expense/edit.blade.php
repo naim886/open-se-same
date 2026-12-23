@@ -56,7 +56,7 @@
                                 <div class="mb-2">
                                     <a href="{{ Storage::url($expense->attachment) }}" target="_blank">
                                         <img src="{{ Storage::url($expense->attachment) }}"
-                                             style="max-height:80px;border-radius:4px;" alt="attachment">
+                                             style="max-height:80px;border-radius:4px;" alt="{{ $expense->attachment_title ?: 'Expense attachment' }}">
                                     </a>
                                 </div>
                             @else

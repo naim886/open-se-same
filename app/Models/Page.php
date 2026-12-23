@@ -96,6 +96,7 @@ class Page extends Model
             'meta_description' => $request->input('meta_description'),
             'canonical_url'    => $request->input('canonical_url') ?: null,
             'description'      => $request->input('description'),
+            'cover_photo_alt'  => trim((string) $request->input('cover_photo_alt')) ?: null,
             'status'           => $request->input('status', self::STATUS_ACTIVE),
             'sort_order'       => (int) $request->input('sort_order', 0),
         ];

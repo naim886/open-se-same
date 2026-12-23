@@ -45,11 +45,17 @@ class StoreProductRequest extends FormRequest
             'status'              => 'required|in:0,1',
             'sort_order'          => 'required|integer|min:1',
             'primary_photo'       => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp,avif|max:2048',
+            'primary_photo_alt'   => 'nullable|string|max:255',
             'gallery.*'           => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp,avif|max:2048',
             'gallery_order'       => 'nullable|array',
             'gallery_order.*'     => 'nullable|string|max:40',
             'gallery_managed'     => 'nullable|boolean',
+            'gallery_alts'        => 'nullable|array',
+            'gallery_alts.*'      => 'nullable|string|max:255',
+            'gallery_new_alts'    => 'nullable|array',
+            'gallery_new_alts.*'  => 'nullable|string|max:255',
             'og_image'            => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp,avif|max:2048',
+            'og_image_alt'        => 'nullable|string|max:255',
             'specifications'      => 'nullable|array',
             'specifications.*.specification_id' => 'nullable|integer|exists:specifications,id',
             'specifications.*.value' => 'nullable|string|max:255',
@@ -59,6 +65,7 @@ class StoreProductRequest extends FormRequest
             'variants.*.stock'    => 'required_with:variants|integer|min:0',
             'variants.*.cost'     => 'nullable|numeric|min:0',
             'variants.*.sale_price' => 'nullable|numeric|min:0',
+            'variants.*.image_alt'  => 'nullable|string|max:255',
         ];
     }
 

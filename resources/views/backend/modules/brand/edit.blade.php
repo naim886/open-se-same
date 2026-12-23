@@ -52,6 +52,12 @@
                         @error('logo')
                         <p class="validation-message">{{$message}}</p>
                         @enderror
+                        <div class="mt-2">
+                            {{html()->label('Logo Alt Text', 'logo_alt')->class('form-label')}}
+                            {{html()->text('logo_alt')->placeholder('Describe the brand logo')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the brand name.</small>
+                            @error('logo_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         @if($brand->getRawOriginal('logo'))
                             <div class="mt-2">
                                 <label class="form-label">Current Logo:</label>
@@ -77,6 +83,12 @@
                         @error('banner')
                         <p class="validation-message">{{$message}}</p>
                         @enderror
+                        <div class="mt-2">
+                            {{html()->label('Banner Alt Text', 'banner_alt')->class('form-label')}}
+                            {{html()->text('banner_alt')->placeholder('Describe the brand banner')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the brand name.</small>
+                            @error('banner_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         @if($brand->getRawOriginal('banner'))
                             <div class="mt-2">
                                 <label class="form-label">Current Banner:</label>
@@ -102,6 +114,12 @@
                         @error('mobile_banner')
                         <p class="validation-message">{{$message}}</p>
                         @enderror
+                        <div class="mt-2">
+                            {{html()->label('Mobile Banner Alt Text', 'mobile_banner_alt')->class('form-label')}}
+                            {{html()->text('mobile_banner_alt')->placeholder('Describe the mobile brand banner')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the brand name.</small>
+                            @error('mobile_banner_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         <small class="text-muted">Optional. Used on screens 767px and below.</small>
                         @if($brand->getRawOriginal('mobile_banner'))
                             <div class="mt-2">

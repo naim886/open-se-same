@@ -49,6 +49,12 @@
                         @enderror
                         <small class="form-text text-muted">Max file size: 2MB. Supported formats: jpg, png, gif, webp
                         </small>
+                        <div class="mt-2">
+                            {{ html()->label('Banner Image Alt Text', 'image_alt')->class('form-label') }}
+                            {{ html()->text('image_alt')->value(old('image_alt'))->placeholder('Describe the banner image for SEO and screen readers')->class('form-control') }}
+                            <small class="form-text text-muted">Leave blank to use the banner title.</small>
+                            @error('image_alt') <p class="validation-message">{{ $message }}</p> @enderror
+                        </div>
                         <div id="image-preview" class="mt-2" style="display: none;">
                             <img id="preview-img" src="" alt="Preview" class="img-thumbnail"
                                 style="max-width: 200px; height: auto;">
@@ -62,6 +68,12 @@
                             <p class="validation-message">{{ $message }}</p>
                         @enderror
                         <small class="form-text text-muted">Optional. Used on screens 767px and below. If omitted, the desktop banner is shown.</small>
+                        <div class="mt-2">
+                            {{ html()->label('Mobile Image Alt Text', 'mobile_image_alt')->class('form-label') }}
+                            {{ html()->text('mobile_image_alt')->value(old('mobile_image_alt'))->placeholder('Describe the mobile banner image')->class('form-control') }}
+                            <small class="form-text text-muted">Leave blank to use the banner title.</small>
+                            @error('mobile_image_alt') <p class="validation-message">{{ $message }}</p> @enderror
+                        </div>
                         <div id="mobile-image-preview" class="mt-2" style="display: none;">
                             <img id="mobile-preview-img" src="" alt="Mobile Preview" class="img-thumbnail"
                                 style="max-width: 200px; height: auto;">

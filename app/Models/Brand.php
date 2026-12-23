@@ -78,6 +78,9 @@ class Brand extends Model
             'canonical_url'     => $request->input('canonical_url') ?: null,
             'status'            => $request->input('status'),
             'sort_order'        => $request->input('sort_order'),
+            'logo_alt'          => trim((string) $request->input('logo_alt')) ?: null,
+            'banner_alt'        => trim((string) $request->input('banner_alt')) ?: null,
+            'mobile_banner_alt' => trim((string) $request->input('mobile_banner_alt')) ?: null,
         ];
 
         if ($request->hasFile('logo')) {
@@ -125,6 +128,9 @@ class Brand extends Model
             'canonical_url'     => $request->input('canonical_url') ?: null,
             'status'            => $request->input('status'),
             'sort_order'        => $request->input('sort_order'),
+            'logo_alt'          => trim((string) $request->input('logo_alt')) ?: null,
+            'banner_alt'        => trim((string) $request->input('banner_alt')) ?: null,
+            'mobile_banner_alt' => trim((string) $request->input('mobile_banner_alt')) ?: null,
         ];
 
         if ($request->hasFile('logo')) {

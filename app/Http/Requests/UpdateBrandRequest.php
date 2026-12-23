@@ -33,8 +33,11 @@ class UpdateBrandRequest extends FormRequest
             'status'            => ['required', 'in:' . implode(',', array_keys(Brand::STATUS_LIST))],
             'sort_order'        => ['required', 'integer', 'min:1'],
             'logo'              => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+            'logo_alt'          => ['nullable', 'string', 'max:255'],
             'banner'            => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'banner_alt'        => ['nullable', 'string', 'max:255'],
             'mobile_banner'     => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'mobile_banner_alt' => ['nullable', 'string', 'max:255'],
         ];
     }
 

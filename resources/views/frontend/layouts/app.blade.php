@@ -38,6 +38,9 @@
           content="@yield('og_description', 'Shop the latest fashion, accessories & more at OpenSesame BD. Fast delivery across Bangladesh.')">
     <meta property="og:url" content="{{ $seoCanonical }}">
     <meta property="og:image" content="@yield('og_image', asset('images/og.webp'))">
+    @hasSection('og_image_alt')
+        <meta property="og:image:alt" content="@yield('og_image_alt')">
+    @endif
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     {{-- Twitter Card --}}

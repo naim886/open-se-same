@@ -36,8 +36,11 @@ class StoreCategoryRequest extends FormRequest
             'discount_percent'  => ['nullable', 'numeric', 'min:0', 'max:100'],
             'parent_id'         => ['nullable', 'integer', 'exists:categories,id'],
             'icon'              => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'icon_alt'          => ['nullable', 'string', 'max:255'],
             'banner'            => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'banner_alt'        => ['nullable', 'string', 'max:255'],
             'mobile_banner'     => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'mobile_banner_alt' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

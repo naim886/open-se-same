@@ -87,6 +87,7 @@ class ProductVariation extends Model
             'sale_price' => $this->sale_price ? (float) $this->sale_price : null,
             'stock'      => (int) $this->stock,
             'image_url'  => $this->image_url,
+            'image_alt'  => $this->image_alt,
             'label'      => $this->label,
             'attributes' => $this->variationAttributes->map(fn ($va) => [
                 'name_id'  => $va->attribute_name_id,

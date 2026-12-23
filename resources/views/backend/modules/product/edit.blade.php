@@ -300,6 +300,12 @@
                                             <div class="col-lg-12 mb-3">
                                                 {{html()->label('OG Image (1200px X 630px)', 'og_image')}}
                                                 {{html()->file('og_image')->class('form-control')}}
+                                                <div class="mt-2">
+                                                    {{html()->label('OG Image Alt Text', 'og_image_alt')->class('form-label')}}
+                                                    {{html()->text('og_image_alt')->placeholder('Describe the social share image')->class('form-control')}}
+                                                    <small class="form-text text-muted">Leave blank to use the product name.</small>
+                                                    @error('og_image_alt') <p class="validation-message">{{$message}}</p> @enderror
+                                                </div>
                                                 @if($product->og_image)
                                                     <div class="og-image-display-area mt-4">
                                                         <img src="{{asset('storage/' . $product->og_image)}}" alt="Current OG Image" class="img-fluid" style="max-height: 200px;">
@@ -337,6 +343,12 @@
                             <div class="col-lg-6 mb-4 position-relative">
                                 {{html()->label('Product Primary Photo', 'primary_photo')}}
                                 {{html()->file('primary_photo')->class('form-control')}}
+                                <div class="mt-2">
+                                    {{html()->label('Primary Photo Alt Text', 'primary_photo_alt')->class('form-label')}}
+                                    {{html()->text('primary_photo_alt')->placeholder('Describe the product image for SEO and screen readers')->class('form-control')}}
+                                    <small class="form-text text-muted">Leave blank to use the product name.</small>
+                                    @error('primary_photo_alt') <p class="validation-message">{{$message}}</p> @enderror
+                                </div>
                                 @if($product->primary_photo)
                                     <div class="product-primary-photo-display-area mt-4">
                                         <img src="{{asset('storage/' . $product->primary_photo)}}" alt="Current Primary Photo" class="img-fluid" style="max-height: 200px;">
@@ -447,10 +459,11 @@
                                                         <label class="form-label">Variation Image <small class="text-muted">(upload new to replace)</small></label>
                                                         @if($existingVar->image)
                                                             <div class="mb-2">
-                                                                <img src="{{ asset('storage/' . $existingVar->image) }}" alt="Current" style="max-height:70px; border-radius:6px;">
+                                                                <img src="{{ asset('storage/' . $existingVar->image) }}" alt="{{ $existingVar->image_alt ?: $product->name }}" style="max-height:70px; border-radius:6px;">
                                                             </div>
                                                         @endif
                                                         <input type="file" name="variants[{{ $vIdx }}][image]" accept="image/*" class="form-control variant-image-input" data-preview="variant-preview-{{ $vIdx }}">
+                                                        <input type="text" name="variants[{{ $vIdx }}][image_alt]" value="{{ $existingVar->image_alt }}" class="form-control mt-2" placeholder="Image alt text (leave blank to use product name)">
                                                         <div id="variant-preview-{{ $vIdx }}" class="mt-2" style="display:none;">
                                                             <img src="" alt="Preview" style="max-height:80px; border-radius:6px; border:1px solid #dee2e6;">
                                                         </div>
@@ -621,6 +634,7 @@
                             <div class="col-lg-12 mb-2">
                                 <label class="form-label">Variation Image</label>
                                 <input type="file" name="variants[${idx}][image]" accept="image/*" class="form-control variant-image-input" data-preview="variant-preview-${idx}">
+                                <input type="text" name="variants[${idx}][image_alt]" class="form-control mt-2" placeholder="Image alt text (leave blank to use product name)">
                                 <div id="variant-preview-${idx}" class="mt-2" style="display:none;">
                                     <img src="" alt="Preview" style="max-height:80px; border-radius:6px; border:1px solid #dee2e6;">
                                 </div>

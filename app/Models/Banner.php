@@ -122,6 +122,8 @@ class Banner extends Model
             'description' => $request->input('description'),
             'button_text' => $request->input('button_text'),
             'button_url'  => $request->input('button_url'),
+            'image_alt'   => trim((string) $request->input('image_alt')) ?: null,
+            'mobile_image_alt' => trim((string) $request->input('mobile_image_alt')) ?: null,
             'sort_order'  => $request->input('sort_order'),
             'status'      => $request->input('status'),
         ];

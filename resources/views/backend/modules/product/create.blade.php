@@ -246,6 +246,12 @@
                                             <div class="col-lg-12 mb-3">
                                                 {{html()->label('OG Image (1200px X 630px)', 'og_image')}}
                                                 {{html()->file('og_image')->class('form-control')}}
+                                                <div class="mt-2">
+                                                    {{html()->label('OG Image Alt Text', 'og_image_alt')->class('form-label')}}
+                                                    {{html()->text('og_image_alt')->value(old('og_image_alt'))->placeholder('Describe the social share image')->class('form-control')}}
+                                                    <small class="form-text text-muted">Leave blank to use the product name.</small>
+                                                    @error('og_image_alt') <p class="validation-message">{{$message}}</p> @enderror
+                                                </div>
                                                 <div class="og-image-display-area mt-4" style="display: none">
                                                     <img src="" alt="" class="img-fluid">
                                                 </div>
@@ -277,6 +283,12 @@
                             <div class="col-lg-6 mb-4 position-relative">
                                 {{html()->label('Product Primary Photo', 'primary_photo')}}
                                 {{html()->file('primary_photo')->class('form-control')}}
+                                <div class="mt-2">
+                                    {{html()->label('Primary Photo Alt Text', 'primary_photo_alt')->class('form-label')}}
+                                    {{html()->text('primary_photo_alt')->value(old('primary_photo_alt'))->placeholder('Describe the product image for SEO and screen readers')->class('form-control')}}
+                                    <small class="form-text text-muted">Leave blank to use the product name.</small>
+                                    @error('primary_photo_alt') <p class="validation-message">{{$message}}</p> @enderror
+                                </div>
                                 <div class="product-primary-photo-display-area mt-4" style="display: none">
                                     <img src="" alt="" class="img-fluid">
                                 </div>
@@ -786,6 +798,7 @@
                             <div class="col-lg-12 mb-2">
                                 <label class="form-label">Variation Image <small class="text-muted">(shown when this option is selected)</small></label>
                                 <input type="file" name="variants[${index}][image]" accept="image/*" class="form-control variant-image-input" data-preview="variant-preview-${index}">
+                                <input type="text" name="variants[${index}][image_alt]" class="form-control mt-2" placeholder="Image alt text (leave blank to use product name)">
                                 <div id="variant-preview-${index}" class="mt-2" style="display:none;">
                                     <img src="" alt="Preview" style="max-height:80px; border-radius:6px; border:1px solid #dee2e6;">
                                 </div>

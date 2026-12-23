@@ -84,6 +84,12 @@
                     @endif
                     {{ html()->file('cover_photo')->class('form-control')->accept('image/*') }}
                     @error('cover_photo') <p class="validation-message">{{ $message }}</p> @enderror
+                    <div class="mt-2">
+                        {{ html()->label('Cover Photo Alt Text', 'cover_photo_alt')->class('form-label') }}
+                        {{ html()->text('cover_photo_alt')->placeholder('Describe the cover image for SEO and screen readers')->class('form-control') }}
+                        <small class="form-text text-muted">Leave blank to use the page title.</small>
+                        @error('cover_photo_alt') <p class="validation-message">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
             </div>

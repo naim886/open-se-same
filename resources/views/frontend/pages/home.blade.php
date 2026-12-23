@@ -92,7 +92,7 @@ if ($schemaProducts->isNotEmpty()) {
                                     @endif
                                     <img src="{{ asset('storage/'.$banner->image) }}"
                                          width="1920" height="520"
-                                         alt="{{ $banner->title }}"
+                                         alt="{{ $banner->image_alt ?: $banner->title }}"
                                          @if($loop->first) loading="eager" fetchpriority="high" @else loading="lazy" @endif
                                          decoding="async">
                                 </picture>
@@ -132,7 +132,7 @@ if ($schemaProducts->isNotEmpty()) {
                             <a href="{{ route('shop.category', $tile->slug) }}" class="cat-card-new">
                                 <div class="cat-card-inner">
                                     @if($tile->getRawOriginal('icon'))
-                                        <img src="{{ $tile->icon }}" alt="{{ $tile->name }}" loading="lazy" decoding="async">
+                                        <img src="{{ $tile->icon }}" alt="{{ $tile->icon_alt ?: $tile->name }}" loading="lazy" decoding="async">
                                     @else
                                         <div class="cat-card-no-img">
                                             <i class="fas fa-tag"></i>
@@ -247,7 +247,7 @@ if ($schemaProducts->isNotEmpty()) {
                             @if($block['category']->mobile_banner_url)
                                 <source media="(max-width: 767.98px)" srcset="{{ $block['category']->mobile_banner_url }}">
                             @endif
-                            <img src="{{ $block['category']->banner_url }}" alt="{{ $block['category']->name }}" loading="lazy"
+                            <img src="{{ $block['category']->banner_url }}" alt="{{ $block['category']->banner_alt ?: $block['category']->name }}" loading="lazy"
                                  width="1200" height="300"
                                  onerror="this.closest('.home-category-banner').style.display='none';">
                         </picture>

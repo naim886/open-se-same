@@ -70,6 +70,12 @@
                         @error('icon')
                         <p class="validation-message">{{$message}}</p>
                         @enderror
+                        <div class="mt-2">
+                            {{html()->label('Icon Alt Text', 'icon_alt')->class('form-label')}}
+                            {{html()->text('icon_alt')->placeholder('Describe the category icon')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the category name.</small>
+                            @error('icon_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         @if($category->getRawOriginal('icon'))
                             <div class="mt-2">
                                 <label class="form-label">Current Icon:</label>
@@ -95,6 +101,12 @@
                         @error('banner')
                         <p class="validation-message">{{$message}}</p>
                         @enderror
+                        <div class="mt-2">
+                            {{html()->label('Banner Alt Text', 'banner_alt')->class('form-label')}}
+                            {{html()->text('banner_alt')->placeholder('Describe the category banner')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the category name.</small>
+                            @error('banner_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         @if($category->getRawOriginal('banner'))
                             <div class="mt-2">
                                 <label class="form-label">Current Banner:</label>
@@ -120,6 +132,12 @@
                         @error('mobile_banner')
                         <p class="validation-message">{{$message}}</p>
                         @enderror
+                        <div class="mt-2">
+                            {{html()->label('Mobile Banner Alt Text', 'mobile_banner_alt')->class('form-label')}}
+                            {{html()->text('mobile_banner_alt')->placeholder('Describe the mobile category banner')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the category name.</small>
+                            @error('mobile_banner_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         <small class="text-muted">Optional. Used on screens 767px and below.</small>
                         @if($category->getRawOriginal('mobile_banner'))
                             <div class="mt-2">

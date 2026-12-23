@@ -67,6 +67,12 @@
                     <div class="col-lg-6 mb-4 position-relative">
                         {{html()->label('Category icon (128px X 128px)', 'icon')}}
                         {{html()->file('icon')->class('form-control')}}
+                        <div class="mt-2">
+                            {{html()->label('Icon Alt Text', 'icon_alt')->class('form-label')}}
+                            {{html()->text('icon_alt')->value(old('icon_alt'))->placeholder('Describe the category icon')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the category name.</small>
+                            @error('icon_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         <div class="category-icon-display-area mt-4" style="display: none">
                             <img src="" alt="" class="img-fluid">
                         </div>
@@ -77,6 +83,12 @@
                     <div class="col-lg-6 mb-4 position-relative">
                         {{html()->label('Category banner (1920px X 480px)', 'banner')}}
                         {{html()->file('banner')->class('form-control')}}
+                        <div class="mt-2">
+                            {{html()->label('Banner Alt Text', 'banner_alt')->class('form-label')}}
+                            {{html()->text('banner_alt')->value(old('banner_alt'))->placeholder('Describe the category banner')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the category name.</small>
+                            @error('banner_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         <div class="category-banner-display-area mt-4" style="display: none">
                             <img src="" alt="" class="img-fluid">
                         </div>
@@ -87,6 +99,12 @@
                     <div class="col-lg-6 mb-4 position-relative">
                         {{html()->label('Category mobile banner (770px X 430px)', 'mobile_banner')}}
                         {{html()->file('mobile_banner')->class('form-control')}}
+                        <div class="mt-2">
+                            {{html()->label('Mobile Banner Alt Text', 'mobile_banner_alt')->class('form-label')}}
+                            {{html()->text('mobile_banner_alt')->value(old('mobile_banner_alt'))->placeholder('Describe the mobile category banner')->class('form-control')}}
+                            <small class="form-text text-muted">Leave blank to use the category name.</small>
+                            @error('mobile_banner_alt') <p class="validation-message">{{$message}}</p> @enderror
+                        </div>
                         <div class="category-mobile-banner-display-area mt-4" style="display: none">
                             <img src="" alt="" class="img-fluid">
                         </div>

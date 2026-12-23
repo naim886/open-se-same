@@ -1354,13 +1354,18 @@ class ShopController extends Controller
             $cart[$cartKey]['quantity'] += $qty;
         } else {
             $img = null;
+            $imgAlt = $product->name;
             // Use variation image if it has one, otherwise fall back to product image
             if ($variation?->image) {
                 $img = asset('storage/' . $variation->image);
+                $imgAlt = $variation->image_alt ?: $product->name;
             } elseif ($product->primary_photo) {
                 $img = asset('storage/' . $product->primary_photo);
+                $imgAlt = $product->primary_photo_alt ?: $product->name;
             } elseif ($product->photos->first()) {
-                $img = asset('storage/' . $product->photos->first()->photo_path);
+                $firstPhoto = $product->photos->first();
+                $img = asset('storage/' . $firstPhoto->photo_path);
+                $imgAlt = $firstPhoto->alt_text ?: $product->name;
             }
 
             $cart[$cartKey] = [
@@ -1370,6 +1375,7 @@ class ShopController extends Controller
                 'sale_price'      => $effectiveSalePrice,
                 'quantity'        => $qty,
                 'image'           => $img,
+                'image_alt'       => $imgAlt,
                 'category'        => $product->category->name ?? null,
                 'product_id'      => $product->id,
                 'variation_id'    => $variationId,

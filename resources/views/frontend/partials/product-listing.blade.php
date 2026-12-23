@@ -7,6 +7,7 @@
     $pageDesc      = $category?->short_description ?? $brand?->short_description;
     $bannerUrl     = $category?->banner_url ?? $brand?->banner_url;
     $bannerMobileUrl = $category?->mobile_banner_url ?? $brand?->mobile_banner_url;
+    $bannerAlt     = $category?->banner_alt ?? $brand?->banner_alt ?? $pageTitle;
     $sortBarTitle  = $pageTitle ?? (request('q') ? 'Results for "' . request('q') . '"' : 'All Products');
     $headingTitle  = $pageTitle ?? (request('q') ? 'Search Results for "' . request('q') . '"' : 'All Products');
 
@@ -55,7 +56,7 @@
                     @if($bannerMobileUrl)
                         <source media="(max-width: 767.98px)" srcset="{{ $bannerMobileUrl }}">
                     @endif
-                    <img src="{{ $bannerUrl }}" alt="{{ $pageTitle }}" loading="lazy"
+                    <img src="{{ $bannerUrl }}" alt="{{ $bannerAlt }}" loading="lazy"
                          onerror="this.closest('.shop-page-banner').style.display='none';">
                 </picture>
             </div>
@@ -63,7 +64,7 @@
         <div class="container">
             <div class="shop-page-header-inner">
                 @if($brand && $brand->logo_url)
-                    <img src="{{ $brand->logo_url }}" alt="{{ $brand->name }} logo" class="shop-page-logo"
+                    <img src="{{ $brand->logo_url }}" alt="{{ $brand->logo_alt ?: $brand->name . ' logo' }}" class="shop-page-logo"
                          loading="lazy" decoding="async"
                          onerror="this.style.display='none';">
                 @endif

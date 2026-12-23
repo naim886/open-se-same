@@ -13,6 +13,7 @@
 @section('og_description', $blogMetaDesc ?: $blog->title . ' - Read more on OpenSesame BD.')
 @section('og_type',        'article')
 @section('og_image',       $blogSchemaImg)
+@section('og_image_alt',   $blog->cover_photo_alt ?: $blog->title)
 
 @section('schema')
 @php
@@ -64,7 +65,7 @@ if ($blog->faqs && $blog->faqs->count() > 0) {
 
                     <!-- Cover Image -->
                     @if($blog->cover_photo)
-                        <img src="{{ asset('storage/' . $blog->cover_photo) }}" alt="{{ $blog->title }}"
+                        <img src="{{ asset('storage/' . $blog->cover_photo) }}" alt="{{ $blog->cover_photo_alt ?: $blog->title }}"
                              loading="lazy" decoding="async"
                              style="width:100%; max-height:400px; object-fit:cover; display:block;">
                     @endif
@@ -180,7 +181,7 @@ if ($blog->faqs && $blog->faqs->count() > 0) {
                                    onmouseover="this.style.background='var(--bg-light)'"
                                    onmouseout="this.style.background='transparent'">
                                     @if($related->cover_photo)
-                                        <img src="{{ asset('storage/' . $related->cover_photo) }}" alt="{{ $related->title }}"
+                                        <img src="{{ asset('storage/' . $related->cover_photo) }}" alt="{{ $related->cover_photo_alt ?: $related->title }}"
                                              style="width:60px; height:60px; object-fit:cover; border-radius:8px; flex-shrink:0;">
                                     @else
                                         <div style="width:60px;height:60px;background:var(--primary-gradient);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">

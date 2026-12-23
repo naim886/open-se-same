@@ -18,6 +18,7 @@ class StoreBlogRequest extends FormRequest
             'canonical_url'    => 'nullable|url|max:255',
             'description'      => 'nullable|string',
             'cover_photo'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'cover_photo_alt'  => 'nullable|string|max:255',
             'author'           => 'nullable|string|max:100',
             'read_time'        => 'nullable|integer|min:1|max:999',
             'status'           => 'required|in:1,2',

@@ -21,6 +21,7 @@
 @section('og_description', $seoProductDescription)
 @section('og_type', 'product')
 @section('og_image', $seoProductImage)
+@section('og_image_alt', $product->og_image_alt ?: ($product->primary_photo_alt ?: $product->name))
 @section('canonical', (string) $product->canonical_url)
 @section('robots', 'index, follow')
 
@@ -262,14 +263,18 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
             <div class="col-lg-5 col-md-6">
                 <div class="position-relative product-zoom" id="productZoomWrap">
                     @php
+                        $firstGalleryPhoto = $product->photos->first();
                         $mainImg = $product->primary_photo
                             ? asset('storage/'.$product->primary_photo)
-                            : ($product->photos->first() ? asset('storage/'.$product->photos->first()->photo_path) : null);
+                            : ($firstGalleryPhoto ? asset('storage/'.$firstGalleryPhoto->photo_path) : null);
+                        $mainImgAlt = $product->primary_photo
+                            ? ($product->primary_photo_alt ?: $product->name)
+                            : ($firstGalleryPhoto?->alt_text ?: $product->name);
                     @endphp
                     @if($mainImg)
-                        <img src="{{ $mainImg }}" alt="{{ $product->name }}" class="product-detail-main-img" id="mainProductImg"
+                        <img src="{{ $mainImg }}" alt="{{ $mainImgAlt }}" class="product-detail-main-img" id="mainProductImg"
                              loading="eager" fetchpriority="high" decoding="async"
-                             role="button" tabindex="0" aria-label="Zoom image: {{ $product->name }}">
+                             role="button" tabindex="0" aria-label="Zoom image: {{ $mainImgAlt }}">
                     @else
                         <div class="product-detail-main-img d-flex align-items-center justify-content-center" style="background:#f5f5f5;">
                             <i class="fas fa-image" style="font-size:80px; color:#ddd;"></i>
@@ -288,14 +293,14 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                         <img src="{{ asset('storage/'.$product->primary_photo_thumb) }}"
                              class="product-thumb gallery-thumb-active"
                              onclick="changeMainImg(this, '{{ asset('storage/'.$product->primary_photo) }}')"
-                             alt="{{ $product->name }}"
+                             alt="{{ $product->primary_photo_alt ?: $product->name }}"
                              loading="lazy" decoding="async">
                     @endif
                     @foreach($product->photos as $photo)
                         <img src="{{ asset('storage/'.$photo->photo_thumb) }}"
                              class="product-thumb"
                              onclick="changeMainImg(this, '{{ asset('storage/'.$photo->photo_path) }}')"
-                             alt="{{ $product->name }}"
+                             alt="{{ $photo->alt_text ?: $product->name }}"
                              loading="lazy" decoding="async">
                     @endforeach
                 </div>
@@ -311,7 +316,7 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
                 @if($product->brand)
                     <a href="{{ route('shop.brand', $product->brand->slug) }}" class="product-brand-chip">
                         @if($product->brand->logo_url)
-                            <img src="{{ $product->brand->logo_url }}" alt="{{ $product->brand->name }} logo" loading="lazy"
+                            <img src="{{ $product->brand->logo_url }}" alt="{{ $product->brand->logo_alt ?: $product->brand->name . ' logo' }}" loading="lazy"
                                  onerror="this.style.display='none';">
                         @else
                             <i class="fas fa-copyright" style="padding:0 6px;color:var(--primary-dark);"></i>
@@ -718,7 +723,10 @@ echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
 <script>
 function changeMainImg(el, src) {
     var mainImg = document.getElementById('mainProductImg');
-    if (mainImg) mainImg.src = src;
+    if (mainImg) {
+        mainImg.src = src;
+        if (el && el.alt) mainImg.alt = el.alt;
+    }
     var thumbs = document.querySelectorAll('.product-thumb');
     for (var i = 0; i < thumbs.length; i++) {
         thumbs[i].classList.remove('gallery-thumb-active');
@@ -869,7 +877,10 @@ function addToCartWithQty(productId) {
         var imageSource = (matched && matched.image_url) ? matched : findPartialMatch();
         if (imageSource && imageSource.image_url) {
             var mainImg = document.getElementById('mainProductImg');
-            if (mainImg) mainImg.src = imageSource.image_url;
+            if (mainImg) {
+                mainImg.src = imageSource.image_url;
+                if (imageSource.image_alt) mainImg.alt = imageSource.image_alt;
+            }
             document.querySelectorAll('.product-thumb').forEach(function (t) {
                 t.classList.remove('gallery-thumb-active');
             });

@@ -180,7 +180,7 @@
                                     @if(in_array(strtolower($ext), ['jpg','jpeg','png','gif']))
                                         <a href="{{ Storage::url($expense->attachment) }}" target="_blank">
                                             <img src="{{ Storage::url($expense->attachment) }}"
-                                                 style="width:40px;height:40px;object-fit:cover;border-radius:4px;" alt="attachment">
+                                                 style="width:40px;height:40px;object-fit:cover;border-radius:4px;" alt="{{ $expense->attachment_title ?: 'Expense attachment' }}">
                                         </a>
                                     @else
                                         <a href="{{ Storage::url($expense->attachment) }}" target="_blank" class="btn btn-xs btn-outline-secondary">

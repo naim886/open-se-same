@@ -310,7 +310,7 @@ class Product extends Model
 
             Log::info('Gallery files detected: ' . count($galleryFiles));
             $sortOrder = 1;
-            foreach ($galleryFiles as $file) {
+            foreach ($galleryFiles as $fileIndex => $file) {
                 if ($file && $file->isValid()) {
                     $imgName  = generateUniqueImageName($request->input('slug') . '-gallery');
                     $filename = (new ImageUploadManager())
@@ -332,6 +332,7 @@ class Product extends Model
 
                     $photoRecord = $product->photos()->create([
                         'photo_path' => $photoPath,
+                        'alt_text'   => $this->normalizeAltText($request->input('gallery_new_alts.' . $fileIndex)),
                         'sort_order' => $sortOrder,
                         'status'     => 1 // Use direct value instead of constant
                     ]);
@@ -439,6 +440,17 @@ class Product extends Model
             );
         }
 
+        // 1b. Update alt text for saved gallery images.
+        $galleryAlts = (array) $request->input('gallery_alts', []);
+
+        foreach ($galleryAlts as $photoId => $altText) {
+            if (ctype_digit((string) $photoId)) {
+                $this->photos()->whereKey((int) $photoId)->update([
+                    'alt_text' => $this->normalizeAltText($altText),
+                ]);
+            }
+        }
+
         // 2. Upload the new files that survived the preview. Their index in the
         //    order list ("new:2") maps back to the file input position.
         $wantedIndexes = [];
@@ -485,6 +497,7 @@ class Product extends Model
                     ->upload();
                 $photo = $this->photos()->create([
                     'photo_path' => ltrim(self::GALLERY_PATH, '/') . $filename,
+                    'alt_text'   => $this->normalizeAltText($request->input('gallery_new_alts.' . $index)),
                     'sort_order' => 9999,
                     'status'     => ProductPhoto::STATUS_ACTIVE,
                 ]);
@@ -601,6 +614,7 @@ class Product extends Model
                 'sale_price' => !empty($variant['sale_price']) ? $variant['sale_price'] : null,
                 'cost'       => !empty($variant['cost']) ? $variant['cost'] : null,
                 'stock'      => isset($variant['stock']) ? (int) $variant['stock'] : 0,
+                'image_alt'  => $this->normalizeAltText($variant['image_alt'] ?? null),
                 'status'     => 1,
                 'sort_order' => (int) $vIndex,
             ];
@@ -668,6 +682,7 @@ class Product extends Model
                 'sale_price' => !empty($variant['sale_price']) ? $variant['sale_price'] : null,
                 'cost'       => !empty($variant['cost']) ? $variant['cost'] : null,
                 'stock'      => isset($variant['stock']) ? (int) $variant['stock'] : 0,
+                'image_alt'  => $this->normalizeAltText($variant['image_alt'] ?? null),
                 'status'     => 1,
                 'sort_order' => (int) $vIndex,
             ];
@@ -775,10 +790,19 @@ class Product extends Model
 
         $sorted = [];
         foreach (array_keys($indexes) as $index) {
-            $sorted[] = $files[$index];
+            // Keep the original file-input index so gallery_new_alts[<index>]
+            // can be matched even after the previews are reordered.
+            $sorted[$index] = $files[$index];
         }
 
         return $sorted;
+    }
+
+    private function normalizeAltText($value): ?string
+    {
+        $value = trim((string) $value);
+
+        return $value !== '' ? $value : null;
     }
 
     private function prepareData(Request $request): array
@@ -804,6 +828,8 @@ class Product extends Model
             'status'            => $request->input('status'),
             'sort_order'        => $request->input('sort_order'),
             'stock_text'        => $request->input('stock_text'),
+            'primary_photo_alt' => trim((string) $request->input('primary_photo_alt')) ?: null,
+            'og_image_alt'      => trim((string) $request->input('og_image_alt')) ?: null,
             'key_benefits'      => array_values(array_filter($request->input('key_benefits', []))),
         ];
     }

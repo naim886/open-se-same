@@ -128,6 +128,7 @@ class Blog extends Model
             'meta_description' => $request->input('meta_description'),
             'canonical_url'    => $request->input('canonical_url') ?: null,
             'description'      => $description,
+            'cover_photo_alt'  => trim((string) $request->input('cover_photo_alt')) ?: null,
             'author'           => $request->input('author'),
             'status'           => $request->input('status', self::STATUS_ACTIVE),
             'read_time'        => $readTime,

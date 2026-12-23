@@ -228,7 +228,7 @@
                                         @if($itemThumb)
                                         <a href="{{ $item->product?->slug ? route('shop.product', $item->product->slug) : '#' }}" target="_blank" style="flex-shrink:0;">
                                             <img src="{{ $itemThumb }}"
-                                                 alt="{{ $item->product->name }}"
+                                                 alt="{{ $item->product->primary_photo_alt ?: $item->product->name }}"
                                                  loading="lazy"
                                                  style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">
                                         </a>

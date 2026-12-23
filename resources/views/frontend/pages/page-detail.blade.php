@@ -9,6 +9,7 @@
 @section('og_title', $page->meta_title ?? $page->title . ' - OpenSesame BD')
 @section('og_description', $page->meta_description ?? $page->title . ' - Read more on OpenSesame BD.')
 @section('canonical', (string) ($page->canonical_url ?? ''))
+@section('og_image_alt', $page->cover_photo_alt ?: $page->title)
 @section('robots', 'index, follow')
 
 @php
@@ -69,7 +70,7 @@ echo Schema::breadcrumbList()->itemListElement([
             <div class="col-lg-8">
                 <article class="cms-page-card">
                     @if($page->cover_photo)
-                        <img src="{{ asset('storage/' . $page->cover_photo) }}" alt="{{ $page->title }}" class="cms-page-cover" loading="lazy" decoding="async">
+                        <img src="{{ asset('storage/' . $page->cover_photo) }}" alt="{{ $page->cover_photo_alt ?: $page->title }}" class="cms-page-cover" loading="lazy" decoding="async">
                     @endif
 
                     <div class="cms-page-body">

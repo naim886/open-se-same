@@ -47,6 +47,12 @@
                         <p class="validation-message">{{$message}}</p>
                         @enderror
                         <small class="form-text text-muted">Leave empty to keep current image. Max file size: 2MB. Supported formats: jpg, png, gif, webp</small>
+                        <div class="mt-2">
+                            {{ html()->label('Banner Image Alt Text', 'image_alt')->class('form-label') }}
+                            {{ html()->text('image_alt')->placeholder('Describe the banner image for SEO and screen readers')->class('form-control') }}
+                            <small class="form-text text-muted">Leave blank to use the banner title.</small>
+                            @error('image_alt') <p class="validation-message">{{ $message }}</p> @enderror
+                        </div>
 
                         @if($banner->image)
                             <div class="mt-2">
@@ -75,6 +81,12 @@
                         <p class="validation-message">{{$message}}</p>
                         @enderror
                         <small class="form-text text-muted">Optional. Used on screens 767px and below. Leave empty to keep the current mobile image.</small>
+                        <div class="mt-2">
+                            {{ html()->label('Mobile Image Alt Text', 'mobile_image_alt')->class('form-label') }}
+                            {{ html()->text('mobile_image_alt')->placeholder('Describe the mobile banner image')->class('form-control') }}
+                            <small class="form-text text-muted">Leave blank to use the banner title.</small>
+                            @error('mobile_image_alt') <p class="validation-message">{{ $message }}</p> @enderror
+                        </div>
 
                         @if($banner->mobile_image)
                             <div class="mt-2">

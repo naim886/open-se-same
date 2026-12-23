@@ -23,6 +23,7 @@
 @section('og_title', 'Quick Order - '.$product->name.' - OpenSesame BD')
 @section('og_description', 'Quick order '.$product->name.' at OpenSesame BD. Fast checkout with same-day delivery in Dhaka.')
 @section('og_image', $product->primary_photo ? asset('storage/'.$product->primary_photo) : asset('images/og.webp'))
+@section('og_image_alt', $product->og_image_alt ?: ($product->primary_photo_alt ?: $product->name))
 @section('robots', 'noindex, nofollow')
 
 @section('schema')
@@ -59,12 +60,16 @@ echo \App\Support\ProductSchema::render($product);
                     <div class="col-md-4">
                         <div class="checkout-card text-center">
                             @php
+                                $qoFirstPhoto = $product->photos->first();
                                 $img = $product->primary_photo
                                     ? asset('storage/'.$product->primary_photo)
-                                    : ($product->photos->first() ? asset('storage/'.$product->photos->first()->photo_path) : null);
+                                    : ($qoFirstPhoto ? asset('storage/'.$qoFirstPhoto->photo_path) : null);
+                                $imgAlt = $product->primary_photo
+                                    ? ($product->primary_photo_alt ?: $product->name)
+                                    : ($qoFirstPhoto?->alt_text ?: $product->name);
                             @endphp
                             @if($img)
-                                <img id="quickOrderMainImg" src="{{ $img }}" alt="{{ $product->name }}" class="rounded mb-3" loading="eager" fetchpriority="high" decoding="async" style="width:100%; aspect-ratio:1/1; object-fit:cover; border:1px solid var(--border);">
+                                <img id="quickOrderMainImg" src="{{ $img }}" alt="{{ $imgAlt }}" class="rounded mb-3" loading="eager" fetchpriority="high" decoding="async" style="width:100%; aspect-ratio:1/1; object-fit:cover; border:1px solid var(--border);">
                             @endif
                             <h1 class="fw-bold mb-2" style="font-size:15px; line-height:1.2;">{{ $product->name }}</h1>
                             <div class="mb-2" id="qoPriceDisplay">
