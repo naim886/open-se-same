@@ -147,7 +147,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="photo">Profile Photo <span style="font-size:11px;color:var(--text-muted);font-weight:400;">(optional, 300×300px)</span></label>
+                    <label for="photo">Profile Photo <span style="font-size:11px;color:var(--text-muted);font-weight:400;">(optional, 300px X 300px recommended)</span></label>
                     <div class="d-flex align-items-center gap-3">
                         <input type="file" name="photo" id="photo"
                                class="form-control @error('photo') is-invalid @enderror"

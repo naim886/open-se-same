@@ -110,7 +110,7 @@
 @endpush
 
 <div class="col-lg-6 mb-4 position-relative">
-    {{ html()->label('Product Gallery (Multiple Images)', 'gallery') }}
+    {{ html()->label('Product Gallery (Multiple Images - 800px X 800px recommended)', 'gallery') }}
     <input type="file" name="gallery[]" id="galleryInput" class="form-control" multiple accept="image/*">
     <div class="form-text">
         Drag the tiles to set the storefront order. × removes an image.

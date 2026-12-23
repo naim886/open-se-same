@@ -141,7 +141,7 @@
 
     @if($seoContent !== null)
         @push('scripts')
-            <script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.api_key') }}/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+            <script src="{{ asset('vendor/tinymce/tinymce.min.js') }}?v=7.9.3"></script>
         @endpush
     @endif
 
@@ -167,11 +167,15 @@
 
                         tinymce.init({
                             target: field,
+                            base_url: @json(asset('vendor/tinymce')),
+                            suffix: '.min',
                             height: 380,
                             skin: 'oxide-dark',
                             content_css: 'dark',
                             menubar: false,
+                            promotion: false,
                             branding: false,
+                            license_key: 'gpl',
                             plugins: 'anchor autolink lists link image table code searchreplace visualblocks wordcount',
                             toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link image | table | removeformat | code',
                             block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',

@@ -1243,6 +1243,9 @@
                 <a href="{{ route('shop.products') }}" class="category-nav-link">
                     <i class="fas fa-th"></i> All Products
                 </a>
+                <a href="{{ route('shop.blogs') }}" class="category-nav-link {{ request()->routeIs('shop.blog*') ? 'active' : '' }}">
+                    <i class="fas fa-blog"></i> Blog
+                </a>
             </div>
         </div>
     </nav>
@@ -1413,26 +1416,14 @@
                 <div class="footer-heading">Support</div>
                 <ul class="footer-links">
                     <li><a href="{{ route('shop.track-order') }}">Track Order</a></li>
-                    <li><a href="{{ route('shop.cart') }}">Shopping Cart</a></li>
-                    <li><a href="{{ route('shop.checkout') }}">Checkout</a></li>
                     @forelse($footerPages as $fp)
                         <li><a href="{{ route('shop.page', $fp->slug) }}">{{ $fp->title }}</a></li>
                     @empty
                     @endforelse
                     @auth
-                        @php
-                            $footerUser = auth()->user();
-                            $footerAccountUrl = $footerUser->can('dashboard.view')
-                                ? route('dashboard.index')
-                                : route('customer.dashboard');
-                        @endphp
-                        <li><a href="{{ $footerAccountUrl }}">{{ $footerUser->can('dashboard.view') ? 'Admin Panel' : 'My Account' }}</a></li>
-                        <li>
-                            <form action="{{ route('logout') }}" method="POST" class="m-0">
-                                @csrf
-                                <button type="submit" class="footer-link-button">Logout</button>
-                            </form>
-                        </li>
+                        @if(!auth()->user()->can('dashboard.view'))
+                            <li><a href="{{ route('customer.dashboard') }}">My Account</a></li>
+                        @endif
                     @else
                         <li><a href="{{ route('login') }}">Login / Register</a></li>
                     @endauth

@@ -281,7 +281,7 @@
                                 @enderror
                             </div>
                             <div class="col-lg-6 mb-4 position-relative">
-                                {{html()->label('Product Primary Photo', 'primary_photo')}}
+                                {{html()->label('Product Primary Photo (800px X 800px recommended)', 'primary_photo')}}
                                 {{html()->file('primary_photo')->class('form-control')}}
                                 <div class="mt-2">
                                     {{html()->label('Primary Photo Alt Text', 'primary_photo_alt')->class('form-label')}}
@@ -374,7 +374,7 @@
 
 @push('scripts')
     <!-- TinyMCE -->
-    <script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.api_key') }}/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="{{ asset('vendor/tinymce/tinymce.min.js') }}?v=7.9.3"></script>
     <!-- Select2 JS -->
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
@@ -796,7 +796,7 @@
                                 <input type="number" name="variants[${index}][stock]" placeholder="0" class="form-control" required>
                             </div>
                             <div class="col-lg-12 mb-2">
-                                <label class="form-label">Variation Image <small class="text-muted">(shown when this option is selected)</small></label>
+                                <label class="form-label">Variation Image <small class="text-muted">(800px X 800px recommended — shown when this option is selected)</small></label>
                                 <input type="file" name="variants[${index}][image]" accept="image/*" class="form-control variant-image-input" data-preview="variant-preview-${index}">
                                 <input type="text" name="variants[${index}][image_alt]" class="form-control mt-2" placeholder="Image alt text (leave blank to use product name)">
                                 <div id="variant-preview-${index}" class="mt-2" style="display:none;">
@@ -824,12 +824,17 @@
             });
 
             // Initialize TinyMCE for description
-            tinymce.init({
+            if (window.tinymce) tinymce.init({
                 selector: '#description',
+                base_url: @json(asset('vendor/tinymce')),
+                suffix: '.min',
                 height: 400,
                 skin: 'oxide-dark',
                 content_css: 'dark',
-                plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+                promotion: false,
+                branding: false,
+                license_key: 'gpl',
+                plugins: 'anchor autolink charmap code codesample emoticons image link lists media searchreplace table visualblocks wordcount',
                 toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
                 images_upload_handler: function (blobInfo, progress) {
                     return new Promise(function (resolve, reject) {
@@ -854,7 +859,7 @@
 
             // Save TinyMCE content before form submit
             $('form').on('submit', function() {
-                tinymce.triggerSave();
+                if (window.tinymce) tinymce.triggerSave();
             });
         });
     </script>

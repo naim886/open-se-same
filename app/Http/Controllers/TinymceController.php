@@ -15,7 +15,8 @@ class TinymceController extends Controller
         ]);
 
         $file     = $request->file('file');
-        $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $baseName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'image';
+        $filename = $baseName . '-' . Str::lower(Str::random(8)) . '.' . $file->getClientOriginalExtension();
         $path     = $file->storeAs('tinymce', $filename, 'public');
 
         return response()->json([

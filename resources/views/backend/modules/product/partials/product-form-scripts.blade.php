@@ -242,12 +242,17 @@ $(document).ready(function() {
     });
 
     // Initialize TinyMCE for description
-    tinymce.init({
+    if (window.tinymce) tinymce.init({
         selector: '#description',
+        base_url: @json(asset('vendor/tinymce')),
+        suffix: '.min',
         height: 400,
         skin: 'oxide-dark',
         content_css: 'dark',
-        plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+        promotion: false,
+        branding: false,
+        license_key: 'gpl',
+        plugins: 'anchor autolink charmap code codesample emoticons image link lists media searchreplace table visualblocks wordcount',
         toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
         block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
         link_default_protocol: 'https',
@@ -288,6 +293,6 @@ $(document).ready(function() {
 
     // Save TinyMCE content before form submit
     $('form').on('submit', function() {
-        tinymce.triggerSave();
+        if (window.tinymce) tinymce.triggerSave();
     });
 });

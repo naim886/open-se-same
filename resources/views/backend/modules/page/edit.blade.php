@@ -75,7 +75,7 @@
                 </div>
 
                 <div class="col-lg-12 mb-4 position-relative">
-                    {{ html()->label('Cover Photo', 'cover_photo') }}
+                    {{ html()->label('Cover Photo (1200px X 630px recommended)', 'cover_photo') }}
                     @if($page->cover_photo)
                         <div class="mb-2">
                             <img src="{{ asset('storage/' . $page->cover_photo) }}" alt="Cover" class="img-thumbnail" style="max-height:120px;">
@@ -104,15 +104,20 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.api_key') }}/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}?v=7.9.3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    tinymce.init({
+    if (window.tinymce) tinymce.init({
         selector: '#description',
+        base_url: @json(asset('vendor/tinymce')),
+        suffix: '.min',
         height: 450,
         skin: 'oxide-dark',
         content_css: 'dark',
-        plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+        promotion: false,
+        branding: false,
+        license_key: 'gpl',
+        plugins: 'anchor autolink charmap code codesample emoticons image link lists media searchreplace table visualblocks wordcount',
         toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
         block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
         link_default_protocol: 'https',
@@ -149,7 +154,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    $('form').on('submit', function () { tinymce.triggerSave(); });
+    $('form').on('submit', function () { if (window.tinymce) tinymce.triggerSave(); });
 });
 </script>
 @endpush

@@ -341,7 +341,7 @@
                                 @enderror
                             </div>
                             <div class="col-lg-6 mb-4 position-relative">
-                                {{html()->label('Product Primary Photo', 'primary_photo')}}
+                                {{html()->label('Product Primary Photo (800px X 800px recommended)', 'primary_photo')}}
                                 {{html()->file('primary_photo')->class('form-control')}}
                                 <div class="mt-2">
                                     {{html()->label('Primary Photo Alt Text', 'primary_photo_alt')->class('form-label')}}
@@ -456,7 +456,7 @@
                                                         <input type="number" name="variants[{{ $vIdx }}][stock]" value="{{ $existingVar->stock }}" placeholder="0" class="form-control" required>
                                                     </div>
                                                     <div class="col-lg-12 mb-2">
-                                                        <label class="form-label">Variation Image <small class="text-muted">(upload new to replace)</small></label>
+                                                        <label class="form-label">Variation Image <small class="text-muted">(800px X 800px recommended — upload new to replace)</small></label>
                                                         @if($existingVar->image)
                                                             <div class="mb-2">
                                                                 <img src="{{ asset('storage/' . $existingVar->image) }}" alt="{{ $existingVar->image_alt ?: $product->name }}" style="max-height:70px; border-radius:6px;">
@@ -494,7 +494,7 @@
 
 @push('scripts')
     <!-- TinyMCE -->
-    <script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.api_key') }}/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="{{ asset('vendor/tinymce/tinymce.min.js') }}?v=7.9.3"></script>
     <!-- Select2 JS -->
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
@@ -632,7 +632,7 @@
                                 <input type="number" name="variants[${idx}][stock]" placeholder="0" class="form-control" required>
                             </div>
                             <div class="col-lg-12 mb-2">
-                                <label class="form-label">Variation Image</label>
+                                <label class="form-label">Variation Image <small class="text-muted">(800px X 800px recommended)</small></label>
                                 <input type="file" name="variants[${idx}][image]" accept="image/*" class="form-control variant-image-input" data-preview="variant-preview-${idx}">
                                 <input type="text" name="variants[${idx}][image_alt]" class="form-control mt-2" placeholder="Image alt text (leave blank to use product name)">
                                 <div id="variant-preview-${idx}" class="mt-2" style="display:none;">

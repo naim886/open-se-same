@@ -54,11 +54,13 @@ class Banner extends Model
     {
         $bannerData = $this->prepareData($request);
 
+        $seoName = \Illuminate\Support\Str::slug((string) $request->input('title')) ?: 'banner';
+
         // Handle image upload
         if ($request->hasFile('image')) {
             $bannerData['image'] = ltrim(self::BANNER_PATH, '/') . (new ImageUploadManager())
                 ->file($request->file('image'))
-                ->name(generateUniqueImageName('banner'))
+                ->name(generateUniqueImageName($seoName))
                 ->path(self::BANNER_PATH)
                 ->width(self::BANNER_WIDTH)
                 ->height(self::BANNER_HEIGHT)
@@ -69,7 +71,7 @@ class Banner extends Model
         if ($request->hasFile('mobile_image')) {
             $bannerData['mobile_image'] = ltrim(self::BANNER_PATH, '/') . (new ImageUploadManager())
                 ->file($request->file('mobile_image'))
-                ->name(generateUniqueImageName('banner-mobile'))
+                ->name(generateUniqueImageName($seoName . '-mobile'))
                 ->path(self::BANNER_PATH)
                 ->width(self::MOBILE_IMAGE_WIDTH)
                 ->height(self::MOBILE_IMAGE_HEIGHT)
@@ -83,6 +85,8 @@ class Banner extends Model
     {
         $bannerData = $this->prepareData($request);
 
+        $seoName = \Illuminate\Support\Str::slug((string) $request->input('title')) ?: 'banner';
+
         // Handle image upload
         if ($request->hasFile('image')) {
             // Delete old image if exists
@@ -91,7 +95,7 @@ class Banner extends Model
             }
             $bannerData['image'] = ltrim(self::BANNER_PATH, '/') . (new ImageUploadManager())
                 ->file($request->file('image'))
-                ->name(generateUniqueImageName('banner'))
+                ->name(generateUniqueImageName($seoName))
                 ->path(self::BANNER_PATH)
                 ->width(self::BANNER_WIDTH)
                 ->height(self::BANNER_HEIGHT)
@@ -105,7 +109,7 @@ class Banner extends Model
             }
             $bannerData['mobile_image'] = ltrim(self::BANNER_PATH, '/') . (new ImageUploadManager())
                 ->file($request->file('mobile_image'))
-                ->name(generateUniqueImageName('banner-mobile'))
+                ->name(generateUniqueImageName($seoName . '-mobile'))
                 ->path(self::BANNER_PATH)
                 ->width(self::MOBILE_IMAGE_WIDTH)
                 ->height(self::MOBILE_IMAGE_HEIGHT)

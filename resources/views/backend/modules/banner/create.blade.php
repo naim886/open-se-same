@@ -41,7 +41,7 @@
                     </div>
 
                     <div class="col-lg-12 mb-4 position-relative">
-                        {{ html()->label('Banner Image (1920x600px recommended)', 'image') }}
+                        {{ html()->label('Banner Image (1920px X 520px recommended)', 'image') }}
                         <x-required />
                         {{ html()->file('image')->class('form-control')->accept('image/*') }}
                         @error('image')

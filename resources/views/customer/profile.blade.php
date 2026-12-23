@@ -36,7 +36,7 @@
         <form action="{{ route('customer.profile.photo') }}" method="POST" enctype="multipart/form-data" class="panel-form">
             @csrf
             <div class="mb-3">
-                <label for="photo">Upload New Photo</label>
+                <label for="photo">Upload New Photo (300px X 300px recommended)</label>
                 <input type="file" name="photo" id="photo" class="form-control @error('photo') is-invalid @enderror"
                        accept="image/jpeg,image/png,image/jpg,image/webp">
                 <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">JPG/PNG/WEBP, max 2MB. Will be cropped to 300×300px.</div>

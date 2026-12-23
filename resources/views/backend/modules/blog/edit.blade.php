@@ -79,7 +79,7 @@
                 </div>
 
                 <div class="col-lg-12 mb-4 position-relative">
-                    {{ html()->label('Cover Photo', 'cover_photo') }}
+                    {{ html()->label('Cover Photo (1200px X 630px recommended)', 'cover_photo') }}
                     @if($blog->cover_photo)
                         <div class="mb-2">
                             <img src="{{ asset('storage/' . $blog->cover_photo) }}" alt="Cover" class="img-thumbnail" style="max-height:120px;">
@@ -155,91 +155,121 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.api_key') }}/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}?v=7.9.3"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    tinymce.init({
-        selector: '#description',
-        height: 450,
-        skin: 'oxide-dark',
-        content_css: 'dark',
-        plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
-        toolbar: 'undo redo | blocks styles | fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
-        style_formats: [
-            { title: 'Callout Boxes', items: [
-                { title: 'Callout Box', block: 'div', classes: 'callout-box' },
-                { title: 'Info Box', block: 'div', classes: 'callout-info' },
-                { title: 'Warning Box', block: 'div', classes: 'callout-warning' },
-                { title: 'Success Box', block: 'div', classes: 'callout-success' }
-            ]},
-            { title: 'Inline', items: [
-                { title: 'Highlight', inline: 'span', styles: { backgroundColor: '#fff3b0', padding: '1px 4px', borderRadius: '3px' } }
-            ]}
-        ],
-        content_style: 'body{font-family:Poppins,Arial,sans-serif;font-size:15px;line-height:1.8} a{color:#5fd4a5;text-decoration:underline;font-weight:600} table{width:100%;border-collapse:collapse} th,td{border:1px solid #3c514a;padding:8px 10px;text-align:left} th{background:rgba(255,255,255,.08)} .callout-box,.callout,.box,.note-box,.highlight-box{padding:12px 16px;margin:12px 0;border-left:4px solid #5fd4a5;border-radius:8px;background:rgba(0,125,80,.18)} .callout-info,.info-box{padding:12px 16px;margin:12px 0;border-left:4px solid #60a5fa;border-radius:8px;background:rgba(59,130,246,.18)} .callout-warning,.warning-box{padding:12px 16px;margin:12px 0;border-left:4px solid #fbbf24;border-radius:8px;background:rgba(245,158,11,.18)} .callout-success,.success-box{padding:12px 16px;margin:12px 0;border-left:4px solid #34d399;border-radius:8px;background:rgba(34,197,94,.18)}',
-        block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
-        link_default_protocol: 'https',
-        target_list: [
-            { title: 'Same window', value: '' },
-            { title: 'New window', value: '_blank' }
-        ],
-        rel_list: [
-            { title: 'No rel', value: '' },
-            { title: 'noopener', value: 'noopener' },
-            { title: 'nofollow', value: 'nofollow' },
-            { title: 'noopener noreferrer', value: 'noopener noreferrer' }
-        ],
-        image_description: true,
-        image_advtab: true,
-        image_caption: true,
-        a11y_advanced_options: true,
-        images_upload_handler: function (blobInfo, progress) {
-            return new Promise(function (resolve, reject) {
-                var fd = new FormData();
-                fd.append('file', blobInfo.blob(), blobInfo.filename());
-                fetch('{{ route("tinymce.upload") }}', {
-                    method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') },
-                    body: fd
-                })
-                .then(function (r) { return r.json(); })
-                .then(function (d) { d.location ? resolve(d.location) : reject('Upload failed'); })
-                .catch(function () { reject('Upload failed'); });
-            });
-        },
-        setup: function (editor) { editor.on('change', function () { editor.save(); }); }
-    });
-    $('form').on('submit', function () { tinymce.triggerSave(); });
+function initBlogEditor() {
+    // TinyMCE (self-hosted) — initialise first so other UI code can never
+    // block the editor from mounting.
+    const descriptionField = document.getElementById('description');
+    if (window.tinymce && descriptionField && !descriptionField.dataset.tinymceReady) {
+        descriptionField.dataset.tinymceReady = '1';
+        tinymce.init({
+            target: descriptionField,
+            base_url: @json(asset('vendor/tinymce')),
+            suffix: '.min',
+            height: 450,
+            skin: 'oxide-dark',
+            content_css: 'dark',
+            promotion: false,
+            branding: false,
+            license_key: 'gpl',
+            plugins: 'anchor autolink charmap code codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+            toolbar: 'undo redo | blocks styles | fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
+            style_formats: [
+                { title: 'Callout Boxes', items: [
+                    { title: 'Callout Box', block: 'div', classes: 'callout-box' },
+                    { title: 'Info Box', block: 'div', classes: 'callout-info' },
+                    { title: 'Warning Box', block: 'div', classes: 'callout-warning' },
+                    { title: 'Success Box', block: 'div', classes: 'callout-success' }
+                ]},
+                { title: 'Inline', items: [
+                    { title: 'Highlight', inline: 'span', styles: { backgroundColor: '#fff3b0', padding: '1px 4px', borderRadius: '3px' } }
+                ]}
+            ],
+            content_style: 'body{font-family:Poppins,Arial,sans-serif;font-size:15px;line-height:1.8} a{color:#5fd4a5;text-decoration:underline;font-weight:600} table{width:100%;border-collapse:collapse} th,td{border:1px solid #3c514a;padding:8px 10px;text-align:left} th{background:rgba(255,255,255,.08)} .callout-box,.callout,.box,.note-box,.highlight-box{padding:12px 16px;margin:12px 0;border-left:4px solid #5fd4a5;border-radius:8px;background:rgba(0,125,80,.18)} .callout-info,.info-box{padding:12px 16px;margin:12px 0;border-left:4px solid #60a5fa;border-radius:8px;background:rgba(59,130,246,.18)} .callout-warning,.warning-box{padding:12px 16px;margin:12px 0;border-left:4px solid #fbbf24;border-radius:8px;background:rgba(245,158,11,.18)} .callout-success,.success-box{padding:12px 16px;margin:12px 0;border-left:4px solid #34d399;border-radius:8px;background:rgba(34,197,94,.18)}',
+            block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
+            link_default_protocol: 'https',
+            target_list: [
+                { title: 'Same window', value: '' },
+                { title: 'New window', value: '_blank' }
+            ],
+            rel_list: [
+                { title: 'No rel', value: '' },
+                { title: 'noopener', value: 'noopener' },
+                { title: 'nofollow', value: 'nofollow' },
+                { title: 'noopener noreferrer', value: 'noopener noreferrer' }
+            ],
+            image_description: true,
+            image_advtab: true,
+            image_caption: true,
+            a11y_advanced_options: true,
+            images_upload_handler: function (blobInfo, progress) {
+                return new Promise(function (resolve, reject) {
+                    var fd = new FormData();
+                    fd.append('file', blobInfo.blob(), blobInfo.filename());
+                    fetch('{{ route("tinymce.upload") }}', {
+                        method: 'POST',
+                        headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '' },
+                        body: fd
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) { d.location ? resolve(d.location) : reject('Upload failed'); })
+                    .catch(function () { reject('Upload failed'); });
+                });
+            },
+            setup: function (editor) { editor.on('change', function () { editor.save(); }); }
+        });
+    }
 
-    // FAQ remove buttons for existing faqs
-    document.querySelectorAll('.remove-faq').forEach(function (btn) {
-        btn.addEventListener('click', function () { btn.closest('.faq-item').remove(); });
-    });
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function () {
+            if (window.tinymce) tinymce.triggerSave();
+        });
+    }
+
+    // FAQ remove buttons for other existing faqs (bound via container delegation below)
+    const container = document.getElementById('faq-container');
+    if (container) {
+        container.addEventListener('click', function (event) {
+            const removeBtn = event.target.closest('.remove-faq');
+            if (!removeBtn) return;
+            const item = removeBtn.closest('.faq-item');
+            if (item) item.remove();
+        });
+    }
 
     // Add new FAQ
-    const container = document.getElementById('faq-container');
-    document.getElementById('add-faq-btn').addEventListener('click', function () {
-        const emptyMsg = document.getElementById('faq-empty-msg');
-        if (emptyMsg) emptyMsg.style.display = 'none';
-        const count = container.querySelectorAll('.faq-item').length + 1;
-        const div = document.createElement('div');
-        div.className = 'border rounded p-3 mb-3 faq-item';
-        div.innerHTML = `
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <strong>FAQ #${count}</strong>
-                <button type="button" class="btn btn-sm btn-outline-danger remove-faq"><i class="fa fa-times"></i></button>
-            </div>
-            <div class="mb-2">
-                <label class="form-label">Question <span class="text-danger">*</span></label>
-                <input type="text" name="faq_question[]" class="form-control" placeholder="Enter question" required>
-            </div>
-            <div>
-                <label class="form-label">Answer <span class="text-danger">*</span></label>
-                <textarea name="faq_answer[]" class="form-control" rows="3" placeholder="Enter answer" required></textarea>
-            </div>`;
-        container.appendChild(div);
-        div.querySelector('.remove-faq').addEventListener('click', function () { div.remove(); });
-    });
-});
+    const addFaqBtn = document.getElementById('add-faq-btn');
+    if (addFaqBtn && container) {
+        addFaqBtn.addEventListener('click', function () {
+            const emptyMsg = document.getElementById('faq-empty-msg');
+            if (emptyMsg) emptyMsg.style.display = 'none';
+            const count = container.querySelectorAll('.faq-item').length + 1;
+            const div = document.createElement('div');
+            div.className = 'border rounded p-3 mb-3 faq-item';
+            div.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong>FAQ #${count}</strong>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-faq"><i class="fa fa-times"></i></button>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Question <span class="text-danger">*</span></label>
+                    <input type="text" name="faq_question[]" class="form-control" placeholder="Enter question" required>
+                </div>
+                <div>
+                    <label class="form-label">Answer <span class="text-danger">*</span></label>
+                    <textarea name="faq_answer[]" class="form-control" rows="3" placeholder="Enter answer" required></textarea>
+                </div>`;
+            container.appendChild(div);
+        });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBlogEditor);
+} else {
+    initBlogEditor();
+}
 </script>
 @endpush

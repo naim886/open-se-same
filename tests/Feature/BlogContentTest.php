@@ -176,7 +176,38 @@ class BlogContentTest extends TestCase
             ->assertSee('Heading 1=h1')
             ->assertSee("image_description: true", false)
             ->assertSee("a11y_advanced_options: true", false)
-            ->assertSee('table');
+            ->assertSee('table')
+            ->assertSee(asset('vendor/tinymce/tinymce.min.js'), false)
+            ->assertSee("license_key: 'gpl'", false)
+            ->assertSee('base_url:', false)
+            ->assertDontSee('cdn.tiny.cloud', false);
+
+        $this->actingAs($admin)
+            ->get(route('blog.edit', Blog::query()->create([
+                'title' => 'Editor Blog', 'slug' => 'editor-blog', 'description' => '<p>Body</p>',
+                'status' => Blog::STATUS_ACTIVE,
+            ])))
+            ->assertOk()
+            ->assertSee(asset('vendor/tinymce/tinymce.min.js'), false)
+            ->assertDontSee('cdn.tiny.cloud', false);
+
+        // Self-hosted TinyMCE core assets and the plugins/skins used by the
+        // editor must be present in the deployed application.
+        foreach ([
+            'vendor/tinymce/tinymce.min.js',
+            'vendor/tinymce/themes/silver/theme.min.js',
+            'vendor/tinymce/models/dom/model.min.js',
+            'vendor/tinymce/icons/default/icons.min.js',
+            'vendor/tinymce/skins/ui/oxide-dark/skin.min.css',
+            'vendor/tinymce/skins/ui/oxide-dark/content.min.css',
+            'vendor/tinymce/skins/content/dark/content.min.css',
+            'vendor/tinymce/plugins/image/plugin.min.js',
+            'vendor/tinymce/plugins/table/plugin.min.js',
+            'vendor/tinymce/plugins/code/plugin.min.js',
+            'vendor/tinymce/plugins/link/plugin.min.js',
+        ] as $file) {
+            $this->assertFileExists(public_path($file));
+        }
     }
 
     private function admin(): User

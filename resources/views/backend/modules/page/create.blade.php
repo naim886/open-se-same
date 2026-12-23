@@ -73,7 +73,7 @@
                 </div>
 
                 <div class="col-lg-12 mb-4 position-relative">
-                    {{ html()->label('Cover Photo', 'cover_photo') }}
+                    {{ html()->label('Cover Photo (1200px X 630px recommended)', 'cover_photo') }}
                     {{ html()->file('cover_photo')->class('form-control')->accept('image/*') }}
                     @error('cover_photo') <p class="validation-message">{{ $message }}</p> @enderror
                     <small class="text-muted">Max 2MB. jpg, png, webp accepted.</small>
@@ -100,7 +100,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.api_key') }}/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}?v=7.9.3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     // Auto-generate slug and meta_title from title
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Cover photo preview
     const coverInput = document.querySelector('input[name=cover_photo]');
     if (coverInput) {
-        coverInput.addEventListener('change', function () {
+        coverInput.addEventListener('change', function (e) {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
@@ -137,13 +137,18 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // TinyMCE
-    tinymce.init({
+    // TinyMCE (self-hosted)
+    if (window.tinymce) tinymce.init({
         selector: '#description',
+        base_url: @json(asset('vendor/tinymce')),
+        suffix: '.min',
         height: 450,
         skin: 'oxide-dark',
         content_css: 'dark',
-        plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+        promotion: false,
+        branding: false,
+        license_key: 'gpl',
+        plugins: 'anchor autolink charmap code codesample emoticons image link lists media searchreplace table visualblocks wordcount',
         toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
         block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
         link_default_protocol: 'https',
@@ -180,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    $('form').on('submit', function () { tinymce.triggerSave(); });
+    $('form').on('submit', function () { if (window.tinymce) tinymce.triggerSave(); });
 });
 </script>
 @endpush

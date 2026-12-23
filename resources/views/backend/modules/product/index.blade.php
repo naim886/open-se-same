@@ -108,21 +108,24 @@
                     <i class="fa fa-upload"></i> Import CSV
                 </a>
             </div>
-            <div class="table-responsive">
+            {{-- Sticky top horizontal scrollbar for mobile/tablet so the user does
+                 not have to scroll to the bottom of the table to pan sideways. --}}
+            <div class="product-table-scroll-bar" id="productTableScrollTop" aria-hidden="true">
+                <div class="product-table-scroll-inner"></div>
+            </div>
+            <div class="table-responsive product-table-scroll" id="productTableScroll">
                 <table class="table theme-table">
                     <thead>
                     <tr>
                         <th>SL</th>
                         <th>Image</th>
                         <th>Product Name</th>
-                        <th>Category</th>
-                        <th>Brand</th>
+                        <th>Category / Brand</th>
                         <th>SKU</th>
-                        <th>Type</th>
+                        <th>Type / Status</th>
                         <th>Price</th>
                         <th>Stock</th>
-                        <th>Status</th>
-                        <th>Created At</th>
+                        <th>Created / Updated</th>
                         <th>Action</th>
                     </tr>
                     </thead>
@@ -132,7 +135,7 @@
                             <td>{{$loop->iteration}}</td>
                             <td>
                                 @if($product->primary_photo)
-                                    <img src="{{asset('storage/' . ($product->primary_photo_thumb ?? $product->primary_photo))}}" alt="{{$product->name}}" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+                                    <img src="{{asset('storage/' . ($product->primary_photo_thumb ?? $product->primary_photo))}}" alt="{{ $product->primary_photo_alt ?: $product->name }}" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
                                 @else
                                     <div class="bg-secondary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; border-radius: 4px;">
                                         <i class="fa fa-image text-white"></i>
@@ -152,22 +155,24 @@
                                         ->sortByDesc(static fn ($category) => (int) $category->id === (int) $product->category_id)
                                         ->values();
                                 @endphp
-                                @if($productCategories->isNotEmpty())
-                                    @foreach($productCategories as $category)
-                                        <span class="badge {{ (int) $category->id === (int) $product->category_id ? 'bg-info' : 'bg-secondary' }} me-1 mb-1">{{ $category->name }}</span>
-                                    @endforeach
-                                @elseif($product->category)
-                                    <span class="badge bg-info">{{ $product->category->name }}</span>
-                                @else
-                                    <span class="badge bg-secondary">No Category</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if($product->brand)
-                                    <span class="badge bg-primary">{{$product->brand->name}}</span>
-                                @else
-                                    <span class="badge bg-secondary">No Brand</span>
-                                @endif
+                                <div class="d-flex flex-wrap gap-1 mb-1">
+                                    @if($productCategories->isNotEmpty())
+                                        @foreach($productCategories as $category)
+                                            <span class="badge {{ (int) $category->id === (int) $product->category_id ? 'bg-info' : 'bg-secondary' }}">{{ $category->name }}</span>
+                                        @endforeach
+                                    @elseif($product->category)
+                                        <span class="badge bg-info">{{ $product->category->name }}</span>
+                                    @else
+                                        <span class="badge bg-secondary">No Category</span>
+                                    @endif
+                                </div>
+                                <div>
+                                    @if($product->brand)
+                                        <span class="badge bg-primary">{{$product->brand->name}}</span>
+                                    @else
+                                        <span class="badge bg-secondary">No Brand</span>
+                                    @endif
+                                </div>
                             </td>
                             <td>
                                 @if($product->sku)
@@ -179,11 +184,18 @@
                                 @endif
                             </td>
                             <td>
-                                @if($product->product_type === 'simple')
-                                    <span class="badge bg-primary">Simple</span>
-                                @else
-                                    <span class="badge bg-warning">Variant</span>
-                                @endif
+                                <div class="d-flex flex-column align-items-start gap-1">
+                                    @if($product->product_type === 'simple')
+                                        <span class="badge bg-primary">Simple</span>
+                                    @else
+                                        <span class="badge bg-warning">Variant</span>
+                                    @endif
+                                    @if($product->status == 1)
+                                        <span class="badge bg-success">Active</span>
+                                    @else
+                                        <span class="badge bg-danger">Inactive</span>
+                                    @endif
+                                </div>
                             </td>
                             <td>
                                 @if($product->isSimpleProduct())
@@ -230,13 +242,15 @@
                                 @endif
                             </td>
                             <td>
-                                @if($product->status == 1)
-                                    <span class="badge bg-success">Active</span>
-                                @else
-                                    <span class="badge bg-danger">Inactive</span>
-                                @endif
+                                <div>
+                                    <small class="text-muted d-block">Created</small>
+                                    <span>{{$product->created_at?->format('Y-m-d') ?? '—'}}</span>
+                                </div>
+                                <div class="mt-1">
+                                    <small class="text-muted d-block">Updated</small>
+                                    <span>{{$product->updated_at?->format('Y-m-d') ?? '—'}}</span>
+                                </div>
                             </td>
-                            <td>{{$product->created_at->format('Y-m-d')}}</td>
                             <td>
                                 <div class="btn-group" role="group">
                                     <a href="{{route('product.show', $product->id)}}" class="btn btn-sm btn-info">
@@ -277,4 +291,88 @@
         </div>
     </div>
 @endsection
+
+@push('styles')
+<style>
+    .product-table-scroll {
+        -webkit-overflow-scrolling: touch;
+    }
+    .product-table-scroll table {
+        min-width: 1050px;
+    }
+    .product-table-scroll-bar {
+        display: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        height: 14px;
+        margin-bottom: 6px;
+        border-radius: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--brand, #027B50) rgba(255, 255, 255, .12);
+    }
+    .product-table-scroll-inner {
+        height: 1px;
+    }
+    @media (max-width: 991.98px) {
+        .product-table-scroll-bar.is-active {
+            display: block;
+            position: sticky;
+            top: 60px;
+            z-index: 5;
+            background: rgba(0, 0, 0, .18);
+            padding: 2px 0;
+        }
+        .product-table-scroll-bar::-webkit-scrollbar,
+        .product-table-scroll::-webkit-scrollbar {
+            height: 10px;
+        }
+        .product-table-scroll-bar::-webkit-scrollbar-track,
+        .product-table-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, .12);
+            border-radius: 8px;
+        }
+        .product-table-scroll-bar::-webkit-scrollbar-thumb,
+        .product-table-scroll::-webkit-scrollbar-thumb {
+            background: var(--brand, #027B50);
+            border-radius: 8px;
+        }
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+(function () {
+    var topBar = document.getElementById('productTableScrollTop');
+    var tableWrap = document.getElementById('productTableScroll');
+    if (!topBar || !tableWrap) return;
+
+    var spacer = topBar.querySelector('.product-table-scroll-inner');
+    if (!spacer) return;
+
+    function syncWidths() {
+        spacer.style.width = tableWrap.scrollWidth + 'px';
+        topBar.classList.toggle('is-active', tableWrap.scrollWidth > tableWrap.clientWidth + 1);
+    }
+
+    topBar.addEventListener('scroll', function () {
+        if (tableWrap.scrollLeft !== topBar.scrollLeft) {
+            tableWrap.scrollLeft = topBar.scrollLeft;
+        }
+    }, { passive: true });
+
+    tableWrap.addEventListener('scroll', function () {
+        if (topBar.scrollLeft !== tableWrap.scrollLeft) {
+            topBar.scrollLeft = tableWrap.scrollLeft;
+        }
+    }, { passive: true });
+
+    window.addEventListener('resize', syncWidths);
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(syncWidths).observe(tableWrap);
+    }
+    syncWidths();
+})();
+</script>
+@endpush
 

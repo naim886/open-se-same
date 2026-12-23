@@ -59,7 +59,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.api_key') }}/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}?v=7.9.3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const typeSelect    = document.getElementById('type-select');
@@ -77,12 +77,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (type === 'html' && !tinyInitialized) {
             tinyInitialized = true;
-            tinymce.init({
+            if (window.tinymce) tinymce.init({
                 selector: '#value_html',
+                base_url: @json(asset('vendor/tinymce')),
+                suffix: '.min',
                 height: 400,
-        skin: 'oxide-dark',
-        content_css: 'dark',
-                plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+                skin: 'oxide-dark',
+                content_css: 'dark',
+                promotion: false,
+                branding: false,
+                license_key: 'gpl',
+                plugins: 'anchor autolink charmap code codesample emoticons image link lists media searchreplace table visualblocks wordcount',
                 toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
                 images_upload_handler: function (blobInfo, progress) {
                     return new Promise(function (resolve, reject) {
@@ -111,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
     typeSelect.addEventListener('change', toggleFields);
     toggleFields();
 
-    $('form').on('submit', function () { tinymce.triggerSave(); });
+    $('form').on('submit', function () { if (window.tinymce) tinymce.triggerSave(); });
 });
 </script>
 @endpush
