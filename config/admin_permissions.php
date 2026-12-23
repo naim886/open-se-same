@@ -396,6 +396,7 @@ return [
         'settings.update' => 'settings.update',
         'tracking.index'  => 'settings.view',
         'tracking.update' => 'settings.update',
+        'tracking.sitemap' => 'settings.update',
 
         // Utility action: available to anyone who can change settings.
         'cache.clear' => 'settings.update',

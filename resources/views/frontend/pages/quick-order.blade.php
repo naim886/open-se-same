@@ -27,25 +27,7 @@
 
 @section('schema')
 @php
-use Spatie\SchemaOrg\Schema;
-$schemaPrice = (float)($product->sale_price ?? $product->price ?? 0);
-echo Schema::product()
-    ->name($product->name)
-    ->description(strip_tags($product->short_description ?? ''))
-    ->image($product->primary_photo ? asset('storage/'.$product->primary_photo) : asset('images/og.webp'))
-    ->url(route('shop.product', $product->slug))
-    ->sku($product->sku ?: (string) $product->id)
-    ->brand(Schema::brand()->name($product->brand?->name ?? 'OpenSesame BD'))
-    ->offers(
-        Schema::offer()
-            ->price($schemaPrice)
-            ->priceCurrency('BDT')
-            ->availability($product->stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock')
-            ->url(route('shop.quick-order', $product->slug))
-            ->seller(Schema::organization()->name('OpenSesame BD')->url(url('/')))
-            ->priceValidUntil(now()->addYear()->format('Y-m-d'))
-    )
-    ->toScript();
+echo \App\Support\ProductSchema::render($product);
 @endphp
 @endsection
 

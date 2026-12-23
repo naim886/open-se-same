@@ -3,9 +3,10 @@
 @section('content')
 @php
     $val = fn (string $key) => (string) ($settings[$key] ?? '');
-    $sitemapUrl = url('/sitemap.xml');
     $sitemapExists = file_exists(public_path('sitemap.xml'));
-    $sitemapModified = $sitemapExists ? date('d M Y, h:i A', filemtime(public_path('sitemap.xml'))) : null;
+    $sitemapGeneratedAt = $sitemapSummary['generated_at'] ?? ($sitemapExists ? date('d M Y, h:i A', filemtime(public_path('sitemap.xml'))) : null);
+    $sitemapCount = $sitemapSummary['url_count'] ?? null;
+    $sitemapBaseUrl = $sitemapSummary['base_url'] ?? null;
 @endphp
 
 <div class="row justify-content-center my-5">
@@ -34,6 +35,16 @@
                 </ul>
             </div>
         @endif
+
+        @can('settings.update')
+            <form id="sitemap-regenerate-form" action="{{ route('tracking.sitemap') }}" method="POST" class="d-none"
+                  data-confirm="Regenerate /sitemap.xml from all active products, categories, brands, blogs, CMS pages and static pages?"
+                  data-confirm-title="Regenerate sitemap?"
+                  data-confirm-icon="question"
+                  data-confirm-button="Yes, regenerate">
+                @csrf
+            </form>
+        @endcan
 
         <form action="{{ route('tracking.update') }}" method="POST">
             @csrf
@@ -169,15 +180,25 @@
                                     <a href="{{ $sitemapUrl }}" target="_blank" rel="noopener">{{ $sitemapUrl }}</a>
                                 </div>
                                 <div class="text-muted mb-3" style="font-size:12px;">
-                                    @if($sitemapExists)
-                                        Last generated: {{ $sitemapModified }}. Includes products, categories, brands, blogs and CMS pages.
+                                    @if($sitemapGeneratedAt)
+                                        Last generated: {{ $sitemapGeneratedAt }}
+                                        @if($sitemapCount) &middot; {{ number_format((int) $sitemapCount) }} URLs @endif
+                                        @if($sitemapBaseUrl) &middot; base: <code>{{ $sitemapBaseUrl }}</code> @endif
+                                        <br>Includes products, categories, brands, blogs, CMS pages and static pages.
                                     @else
-                                        Sitemap file has not been generated yet. It is regenerated daily by the scheduler and at deploy.
+                                        Sitemap file has not been generated yet. Click below to generate it now.
                                     @endif
                                 </div>
-                                <a href="https://search.google.com/search-console" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-external-link-alt me-1"></i>Open Search Console
-                                </a>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="https://search.google.com/search-console" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-external-link-alt me-1"></i>Open Search Console
+                                    </a>
+                                    @can('settings.update')
+                                        <button type="submit" form="sitemap-regenerate-form" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-sync-alt me-1"></i>Regenerate Sitemap
+                                        </button>
+                                    @endcan
+                                </div>
                             </div>
                         </div>
                     </div>

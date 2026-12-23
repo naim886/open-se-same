@@ -22,13 +22,13 @@
                     @error('status') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-3 mb-4 position-relative">
+                <div class="col-lg-12 mb-4 position-relative">
                     {{ html()->label('Slug', 'slug') }}
                     {{ html()->text('slug')->class('form-control')->value($blog->slug) }}
                     @error('slug') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-3 mb-4 position-relative">
+                <div class="col-lg-12 mb-4 position-relative">
                     {{ html()->label('Meta Title', 'meta_title') }}
                     {{ html()->text('meta_title')->class('form-control')->id('blog_meta_title')->attribute('data-seo-title', true)->value(old('meta_title', $blog->meta_title)) }}
                     <div class="form-text">
@@ -38,19 +38,19 @@
                     @error('meta_title') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-3 mb-4 position-relative">
+                <div class="col-lg-4 mb-4 position-relative">
                     {{ html()->label('Author', 'author') }}
                     {{ html()->text('author')->class('form-control')->value($blog->author) }}
                     @error('author') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-3 mb-4 position-relative">
+                <div class="col-lg-4 mb-4 position-relative">
                     {{ html()->label('Read Time (min)', 'read_time') }}
                     {{ html()->number('read_time')->class('form-control')->value($blog->read_time)->attribute('min', 1) }}
                     @error('read_time') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-2 mb-4 position-relative">
+                <div class="col-lg-4 mb-4 position-relative">
                     {{ html()->label('Views', 'view_count') }}
                     {{ html()->text('_view_count')->class('form-control')->value(number_format($blog->view_count))->attribute('readonly', true) }}
                     <small class="text-muted">Read-only</small>

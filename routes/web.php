@@ -163,7 +163,7 @@ Route::group(['middleware' => ['auth', 'admin.permission'], 'prefix' => 'admin']
     Route::get('orders-filter', [OrderController::class, 'filterByStatus'])->name('orders.filter');
     // Reports
     Route::get('reports/sales', [\App\Http\Controllers\Backend\SalesReportController::class, 'index'])->name('reports.sales');
-    Route::get('reports/commission', [\App\Http\Controllers\Backend\CommissionReportController::class, 'index'])->name('reports.commission');
+    // Route::get('reports/commission', [\App\Http\Controllers\Backend\CommissionReportController::class, 'index'])->name('reports.commission');
     Route::get('reports/product-performance', [\App\Http\Controllers\Backend\ProductPerformanceController::class, 'index'])->name('reports.product-performance');
     Route::get('reports/category-sales', [\App\Http\Controllers\Backend\CategorySalesReportController::class, 'index'])->name('reports.category-sales');
     Route::get('reports/margin', [\App\Http\Controllers\Backend\MarginReportController::class, 'index'])->name('reports.margin');
@@ -236,6 +236,7 @@ Route::group(['middleware' => ['auth', 'admin.permission'], 'prefix' => 'admin']
     // Tracking & Integrations
     Route::get('tracking', [\App\Http\Controllers\Backend\TrackingController::class, 'index'])->name('tracking.index');
     Route::put('tracking', [\App\Http\Controllers\Backend\TrackingController::class, 'update'])->name('tracking.update');
+    Route::post('tracking/sitemap', [\App\Http\Controllers\Backend\TrackingController::class, 'regenerateSitemap'])->name('tracking.sitemap');
 
     // Users (Admin/Super Admin only)
     Route::get('users', [\App\Http\Controllers\Backend\UserController::class, 'index'])->name('admin.users.index');

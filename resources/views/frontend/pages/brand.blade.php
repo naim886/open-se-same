@@ -46,22 +46,13 @@ $brandBreadItems = [
 echo Schema::breadcrumbList()->itemListElement($brandBreadItems)->toScript();
 
 if ($products->count() > 0) {
-    $brandItems = $products->take(20)->values()->map(fn ($p, $i) =>
-        Schema::listItem()
+    $brandItems = $products->take(20)->values()->map(function ($p, $i) {
+        \App\Support\ProductSchema::markRendered($p);
+
+        return Schema::listItem()
             ->position($i + 1)
-            ->item(
-                Schema::product()
-                    ->name($p->name)
-                    ->url(route('shop.product', $p->slug))
-                    ->image($p->primary_photo ? asset('storage/' . $p->primary_photo) : null)
-                    ->brand(Schema::brand()->name($brand->name))
-                    ->offers(
-                        Schema::offer()
-                            ->price((float) ($p->sale_price ?? $p->price ?? 0))
-                            ->priceCurrency('BDT')
-                    )
-            )
-    )->toArray();
+            ->item(\App\Support\ProductSchema::build($p));
+    })->toArray();
 
     echo Schema::itemList()->name($brand->name . ' Products')->itemListElement($brandItems)->toScript();
 }

@@ -84,6 +84,70 @@ class BlogContentTest extends TestCase
         $this->assertStringContainsString('storage/uploads/blogs/cover.jpg', $html);
     }
 
+    public function test_blog_listing_outputs_complete_blogposting_schema_for_every_post(): void
+    {
+        $blog = Blog::query()->create([
+            'title'            => 'Listing Schema Blog Post',
+            'slug'             => 'listing-schema-blog-post',
+            'meta_title'       => 'Listing Schema Meta Title',
+            'meta_description' => 'Listing schema meta description for search engines.',
+            'canonical_url'    => null,
+            'description'      => '<p>Listing blog description used as a fallback.</p>',
+            'author'           => 'John Writer',
+            'cover_photo'      => 'uploads/blogs/listing-cover.jpg',
+            'read_time'        => 3,
+            'status'           => Blog::STATUS_ACTIVE,
+        ]);
+
+        $updatedAt = now()->addDay()->startOfSecond();
+        Blog::query()->whereKey($blog->id)->update(['updated_at' => $updatedAt]);
+        $blog->refresh();
+
+        $html = (string) $this->get(route('shop.blogs'))->assertOk()->getContent();
+
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
+
+        $postings = [];
+        foreach ($matches[1] as $json) {
+            $decoded = json_decode($json, true);
+            $this->assertIsArray($decoded, 'All JSON-LD blocks on the blog listing must be valid JSON');
+
+            $collect = function ($node) use (&$collect, &$postings): void {
+                if (! is_array($node)) {
+                    return;
+                }
+
+                if (($node['@type'] ?? null) === 'BlogPosting') {
+                    $postings[] = $node;
+                }
+
+                foreach ($node as $value) {
+                    if (is_array($value)) {
+                        $collect($value);
+                    }
+                }
+            };
+
+            $collect($decoded);
+        }
+
+        $posting = collect($postings)->firstWhere('headline', 'Listing Schema Blog Post');
+        $this->assertNotNull($posting, 'BlogPosting schema for the listing item was not found');
+
+        $this->assertSame('Listing Schema Blog Post', $posting['name']);
+        $this->assertSame('Listing schema meta description for search engines.', $posting['description']);
+        $this->assertSame('John Writer', $posting['author']['name'] ?? null);
+        $this->assertSame('Person', $posting['author']['@type'] ?? null);
+        $this->assertSame(asset('storage/uploads/blogs/listing-cover.jpg'), $posting['image'][0] ?? null);
+        $this->assertSame($blog->created_at->toIso8601String(), $posting['datePublished']);
+        $this->assertSame($updatedAt->toIso8601String(), $posting['dateModified']);
+        $this->assertSame('OpenSesame BD', $posting['publisher']['name'] ?? null);
+        $this->assertSame(url('/'), $posting['publisher']['url'] ?? null);
+        $this->assertStringContainsString('logo-web.png', $posting['publisher']['logo']['url'] ?? '');
+        $this->assertSame(route('shop.blog', $blog->slug), $posting['url']);
+        $this->assertSame(route('shop.blog', $blog->slug), $posting['mainEntityOfPage']['@id'] ?? $posting['mainEntityOfPage']['url'] ?? null);
+    }
+
     public function test_blog_cms_editor_has_callout_box_styles_table_and_schema_notice(): void
     {
         $admin = $this->admin();

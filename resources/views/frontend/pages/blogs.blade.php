@@ -18,6 +18,19 @@ echo Schema::breadcrumbList()->itemListElement([
     Schema::listItem()->position(1)->name('Home')->item(route('shop.home')),
     Schema::listItem()->position(2)->name('Blog')->item(route('shop.blogs')),
 ])->toScript();
+if ($blogs->count() > 0) {
+    $blogListItems = collect($blogs->items())->values()->map(function ($blog, $index) {
+        return Schema::listItem()
+            ->position($index + 1)
+            ->url(\App\Support\BlogSchema::url($blog))
+            ->item(\App\Support\BlogSchema::build($blog));
+    })->toArray();
+
+    echo Schema::itemList()
+        ->name('Blog - OpenSesame BD')
+        ->itemListElement($blogListItems)
+        ->toScript();
+}
 @endphp
 @endsection
 

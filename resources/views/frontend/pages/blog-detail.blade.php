@@ -1,7 +1,6 @@
 @extends('frontend.layouts.app')
 
 @php
-    $blogSchemaUrl  = \App\Support\Seo::canonical($blog->canonical_url);
     $blogSchemaImg  = $blog->cover_photo ? asset('storage/' . $blog->cover_photo) : asset('images/og.webp');
     $blogMetaDesc   = trim((string) ($blog->meta_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) ($blog->description ?? ''))), 160)));
     $blogAuthorName = trim((string) ($blog->author ?? '')) ?: 'OpenSesame BD';
@@ -20,28 +19,7 @@
 use Spatie\SchemaOrg\Schema;
 use Illuminate\Support\Str;
 
-$articleSchema = Schema::blogPosting()
-    ->headline($blog->title)
-    ->name($blog->title)
-    ->description($blogMetaDesc ?: $blog->title)
-    ->image([$blogSchemaImg])
-    ->url($blogSchemaUrl)
-    ->mainEntityOfPage(Schema::webPage()->url($blogSchemaUrl))
-    ->datePublished($blog->created_at->toIso8601String())
-    ->dateModified(($blog->updated_at ?? $blog->created_at)->toIso8601String())
-    ->inLanguage('en')
-    ->author(
-        $blog->author
-            ? Schema::person()->name($blog->author)
-            : Schema::organization()->name('OpenSesame BD')->url(url('/'))
-    )
-    ->publisher(
-        Schema::organization()
-            ->name('OpenSesame BD')
-            ->url(url('/'))
-            ->logo(Schema::imageObject()->url(asset('images/logo-web.png')))
-    );
-echo $articleSchema->toScript();
+echo \App\Support\BlogSchema::render($blog);
 echo Schema::breadcrumbList()->itemListElement([
     Schema::listItem()->position(1)->name('Home')->item(route('shop.home')),
     Schema::listItem()->position(2)->name('Blog')->item(route('shop.blogs')),

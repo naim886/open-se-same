@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'sitemap_base_url' => env('SITEMAP_BASE_URL', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

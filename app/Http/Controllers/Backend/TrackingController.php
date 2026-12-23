@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
+use Throwable;
 
 class TrackingController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $cms_content = [
             'page_title'   => 'Tracking & Integrations',
@@ -24,12 +27,55 @@ class TrackingController extends Controller
 
         $settings = Setting::map();
         $capiTokenConfigured = Setting::hasSecret('analytics.meta.capi_token');
+        $baseUrl = $this->requestBaseUrl($request);
+        $sitemapUrl = $baseUrl . '/sitemap.xml';
+        $sitemapSummary = Cache::get('sitemap:last_generated');
 
         return view('backend.modules.tracking.index', compact(
             'cms_content',
             'settings',
-            'capiTokenConfigured'
+            'capiTokenConfigured',
+            'sitemapUrl',
+            'sitemapSummary'
         ));
+    }
+
+    public function regenerateSitemap(Request $request): RedirectResponse
+    {
+        @set_time_limit(180);
+
+        try {
+            $baseUrl = $this->requestBaseUrl($request);
+
+            $exitCode = Artisan::call('sitemap:generate', ['--url' => $baseUrl]);
+            $summary = Cache::get('sitemap:last_generated');
+
+            if ($exitCode !== 0) {
+                return back()->with('error', 'Sitemap generation failed. Please check the application logs.');
+            }
+
+            $count = number_format((int) ($summary['url_count'] ?? 0));
+
+            return back()->with(
+                'success',
+                "Sitemap regenerated for {$baseUrl}. Total URLs: {$count} (products, categories, brands, blogs, CMS pages and static pages included)."
+            );
+        } catch (Throwable $e) {
+            app_error_log('Sitemap Regenerate', $e);
+
+            return back()->with('error', 'Could not regenerate sitemap: ' . $e->getMessage());
+        }
+    }
+
+    private function requestBaseUrl(Request $request): string
+    {
+        $baseUrl = rtrim($request->root(), '/');
+
+        if (app()->environment('production') && str_starts_with($baseUrl, 'http://')) {
+            $baseUrl = 'https://' . substr($baseUrl, 7);
+        }
+
+        return $baseUrl;
     }
 
     public function update(Request $request): RedirectResponse

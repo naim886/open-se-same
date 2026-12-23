@@ -22,13 +22,13 @@
                     @error('status') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-3 mb-4 position-relative">
+                <div class="col-lg-12 mb-4 position-relative">
                     {{ html()->label('Slug (auto-generated)', 'slug') }}
                     {{ html()->text('slug')->placeholder('auto-generated-from-title')->class('form-control')->id('slug') }}
                     @error('slug') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-3 mb-4 position-relative">
+                <div class="col-lg-12 mb-4 position-relative">
                     {{ html()->label('Meta Title (auto-generated)', 'meta_title') }}
                     {{ html()->text('meta_title')->placeholder('auto-generated from title')->class('form-control')->id('blog_meta_title')->attribute('data-seo-title', true)->value(old('meta_title')) }}
                     <div class="form-text">
@@ -38,13 +38,13 @@
                     @error('meta_title') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-3 mb-4 position-relative">
+                <div class="col-lg-6 mb-4 position-relative">
                     {{ html()->label('Author', 'author') }}
                     {{ html()->text('author')->placeholder('Author name')->class('form-control') }}
                     @error('author') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="col-lg-3 mb-4 position-relative">
+                <div class="col-lg-6 mb-4 position-relative">
                     {{ html()->label('Read Time (minutes)', 'read_time') }}
                     {{ html()->number('read_time')->placeholder('Auto')->class('form-control')->attribute('min', 1) }}
                     @error('read_time') <p class="validation-message">{{ $message }}</p> @enderror

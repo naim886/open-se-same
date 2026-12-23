@@ -83,3 +83,4 @@
         </div>
     </div>
 </div>
+{!! \App\Support\ProductSchema::render($product) !!}

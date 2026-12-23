@@ -192,7 +192,7 @@
 
             @if($canAny([
                 'reports.sales', 'reports.summary', 'reports.categories', 'reports.products',
-                'reports.margin', 'reports.stock', 'reports.commission', 'reports.balance',
+                'reports.margin', 'reports.stock', 'reports.balance',
             ]))
                 <div class="sb-sidenav-menu-heading">Reports</div>
 
@@ -244,13 +244,14 @@
                     </a>
                 @endif
 
-                {{-- Commission Report --}}
+                {{-- Commission Report (disabled)
                 @if($adminUser?->can('reports.commission'))
                     <a class="nav-link {{ request()->routeIs('reports.commission') ? 'active' : '' }}" href="{{ route('reports.commission') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-hand-holding-usd"></i></div>
                         Commission
                     </a>
                 @endif
+                --}}
 
                 {{-- Balance Sheet --}}
                 @if($adminUser?->can('reports.balance'))

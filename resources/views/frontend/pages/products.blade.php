@@ -47,21 +47,13 @@ if ($category) {
 }
 echo Schema::breadcrumbList()->itemListElement($schemaBreadItems)->toScript();
 if ($products->count() > 0) {
-    $schemaListItems = $products->take(20)->values()->map(fn($p, $i) =>
-        Schema::listItem()
+    $schemaListItems = $products->take(20)->values()->map(function ($p, $i) {
+        \App\Support\ProductSchema::markRendered($p);
+
+        return Schema::listItem()
             ->position($i + 1)
-            ->item(
-                Schema::product()
-                    ->name($p->name)
-                    ->url(route('shop.product', $p->slug))
-                    ->image($p->primary_photo ? asset('storage/'.$p->primary_photo) : null)
-                    ->offers(
-                        Schema::offer()
-                            ->price((float)($p->sale_price ?? $p->price ?? 0))
-                            ->priceCurrency('BDT')
-                    )
-            )
-    )->toArray();
+            ->item(\App\Support\ProductSchema::build($p));
+    })->toArray();
     echo Schema::itemList()->name($schemaPageTitle)->itemListElement($schemaListItems)->toScript();
 }
 @endphp
