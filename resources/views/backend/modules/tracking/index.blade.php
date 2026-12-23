@@ -57,7 +57,8 @@
                 </div>
                 <div class="card-body">
                     <p class="text-muted mb-3" style="font-size:13px;">
-                        The Pixel ID generates the browser pixel automatically. If you paste a complete
+                        The Pixel ID generates the browser pixel automatically and sends a <strong>PageView</strong> as soon as the page is ready
+                        (loaded asynchronously during idle time so it does not block rendering). If you paste a complete
                         <strong>Pixel Code</strong> below, it replaces the auto-generated Pixel snippet (so it is never installed twice).
                     </p>
                     <div class="row g-3">

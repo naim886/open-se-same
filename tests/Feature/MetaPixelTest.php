@@ -62,6 +62,18 @@ class MetaPixelTest extends TestCase
             ->assertSee("fbq('track', 'PageView')", false);
     }
 
+    public function test_pixel_loader_is_scheduled_after_dom_ready_not_only_after_interaction(): void
+    {
+        Queue::fake();
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString("document.addEventListener('DOMContentLoaded', scheduleAnalyticsLoad", $html);
+        $this->assertStringContainsString('requestIdleCallback(run, { timeout: 1500 })', $html);
+        $this->assertStringContainsString("window.fbq('init', window.ocMetaPixelId, pixelOptions)", $html);
+        $this->assertStringContainsString("window.fbq('track', 'PageView')", $html);
+    }
+
     protected function tearDown(): void
     {
         $property = (new \ReflectionClass(Setting::class))->getProperty('memo');

@@ -18,18 +18,11 @@ echo Schema::breadcrumbList()->itemListElement([
     Schema::listItem()->position(1)->name('Home')->item(route('shop.home')),
     Schema::listItem()->position(2)->name('Blog')->item(route('shop.blogs')),
 ])->toScript();
-if ($blogs->count() > 0) {
-    $blogListItems = collect($blogs->items())->values()->map(function ($blog, $index) {
-        return Schema::listItem()
-            ->position($index + 1)
-            ->url(\App\Support\BlogSchema::url($blog))
-            ->item(\App\Support\BlogSchema::build($blog));
-    })->toArray();
-
-    echo Schema::itemList()
-        ->name('Blog - OpenSesame BD')
-        ->itemListElement($blogListItems)
-        ->toScript();
+// One complete BlogPosting per post. Kept as standalone top-level items
+// instead of ListItem wrappers so Google does not flag mutually exclusive
+// ListItem properties (url + item) or an unnamed ItemList entry.
+foreach ($blogs as $blog) {
+    echo \App\Support\BlogSchema::render($blog);
 }
 @endphp
 @endsection

@@ -66,8 +66,6 @@
         }
     }
 
-    $pixelIp = trim(explode(',', request()->header('CF-Connecting-IP') ?? request()->header('X-Forwarded-For') ?? request()->ip())[0]);
-    $pixelUa = request()->userAgent() ?? '';
 @endphp
 
 @if($gscVerification !== '')
@@ -97,8 +95,6 @@
     window.ocAnalyticsLoading = false;
 
     var pixelOptions = {
-        client_ip_address: {!! json_encode($pixelIp) !!},
-        client_user_agent: {!! json_encode($pixelUa) !!},
         external_id: {!! json_encode($pixelExternalId) !!}
     };
 
@@ -283,14 +279,31 @@
         flushQueues();
     };
 
-    // Load third-party tags after the first interaction, or 6 seconds after
-    // load, so they never block the initial render or inflate TBT.
+    // Load third-party tags asynchronously once the DOM is ready (during idle
+    // time), or immediately on the first interaction. Loading on interaction
+    // alone meant fast link clicks navigated away before the pixel request
+    // completed, so PageView was rarely sent. This stays non-blocking for
+    // rendering while guaranteeing that every real page view fires PageView.
+    function scheduleAnalyticsLoad() {
+        var run = function () {
+            window.ocLoadAnalytics();
+        };
+
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(run, { timeout: 1500 });
+        } else {
+            window.setTimeout(run, 800);
+        }
+    }
+
     ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (eventName) {
         window.addEventListener(eventName, window.ocLoadAnalytics, { once: true, passive: true });
     });
 
-    window.addEventListener('load', function () {
-        window.setTimeout(window.ocLoadAnalytics, 6000);
-    });
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', scheduleAnalyticsLoad, { once: true });
+    } else {
+        scheduleAnalyticsLoad();
+    }
 })();
 </script>

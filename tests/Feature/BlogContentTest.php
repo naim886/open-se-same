@@ -99,6 +99,19 @@ class BlogContentTest extends TestCase
             'status'           => Blog::STATUS_ACTIVE,
         ]);
 
+        $second = Blog::query()->create([
+            'title'            => 'Second Listing Schema Post',
+            'slug'             => 'second-listing-schema-post',
+            'meta_title'       => 'Second Listing Schema Title',
+            'meta_description' => 'Second listing meta description.',
+            'canonical_url'    => null,
+            'description'      => '<p>Second listing body.</p>',
+            'author'           => null,
+            'cover_photo'      => null,
+            'read_time'        => 2,
+            'status'           => Blog::STATUS_ACTIVE,
+        ]);
+
         $updatedAt = now()->addDay()->startOfSecond();
         Blog::query()->whereKey($blog->id)->update(['updated_at' => $updatedAt]);
         $blog->refresh();
@@ -108,28 +121,22 @@ class BlogContentTest extends TestCase
         preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
 
         $postings = [];
+        $decodedBlocks = [];
         foreach ($matches[1] as $json) {
             $decoded = json_decode($json, true);
             $this->assertIsArray($decoded, 'All JSON-LD blocks on the blog listing must be valid JSON');
+            $decodedBlocks[] = $decoded;
 
-            $collect = function ($node) use (&$collect, &$postings): void {
-                if (! is_array($node)) {
-                    return;
-                }
-
-                if (($node['@type'] ?? null) === 'BlogPosting') {
-                    $postings[] = $node;
-                }
-
-                foreach ($node as $value) {
-                    if (is_array($value)) {
-                        $collect($value);
-                    }
-                }
-            };
-
-            $collect($decoded);
+            if (($decoded['@type'] ?? null) === 'BlogPosting') {
+                $postings[] = $decoded;
+            }
         }
+
+        // Each post is a standalone top-level BlogPosting (no ItemList / ListItem
+        // wrapper that mixes url + item, which Google flags as invalid).
+        $this->assertCount(2, $postings);
+        $this->assertEmpty(array_filter($decodedBlocks, static fn ($block) => ($block['@type'] ?? null) === 'ItemList'));
+        $this->assertEmpty(array_filter($decodedBlocks, static fn ($block) => ($block['@type'] ?? null) === 'ListItem'));
 
         $posting = collect($postings)->firstWhere('headline', 'Listing Schema Blog Post');
         $this->assertNotNull($posting, 'BlogPosting schema for the listing item was not found');
@@ -146,6 +153,13 @@ class BlogContentTest extends TestCase
         $this->assertStringContainsString('logo-web.png', $posting['publisher']['logo']['url'] ?? '');
         $this->assertSame(route('shop.blog', $blog->slug), $posting['url']);
         $this->assertSame(route('shop.blog', $blog->slug), $posting['mainEntityOfPage']['@id'] ?? $posting['mainEntityOfPage']['url'] ?? null);
+
+        $secondPosting = collect($postings)->firstWhere('headline', $second->title);
+        $this->assertNotNull($secondPosting);
+        $this->assertSame('Organization', $secondPosting['author']['@type'] ?? null);
+        $this->assertSame('OpenSesame BD', $secondPosting['author']['name'] ?? null);
+        $this->assertStringContainsString('images/og.webp', $secondPosting['image'][0] ?? '');
+        $this->assertSame('Second listing meta description.', $secondPosting['description']);
     }
 
     public function test_blog_cms_editor_has_callout_box_styles_table_and_schema_notice(): void
