@@ -1711,5 +1711,7 @@
 @yield('extra_js')
 
 @stack('scripts')
+
+@include('frontend.partials.tracking-body')
 </body>
 </html>

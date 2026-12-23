@@ -65,6 +65,7 @@
            data-seo-title placeholder="Leave blank for the automatic title">
     <div class="form-text">
         <span data-seo-counter-for="{{ $seoPrefix }}_meta_title">0</span>/60 characters recommended
+        <span class="seo-field-warning" data-seo-warning-for="{{ $seoPrefix }}_meta_title"></span>
     </div>
     @error($seoTitleName)
     <p class="validation-message">{{ $message }}</p>
@@ -76,7 +77,10 @@
     <input type="url" name="{{ $seoCanonicalName }}" id="{{ $seoPrefix }}_canonical_url" class="form-control"
            maxlength="255" value="{{ $seoOld($seoCanonicalName, $seoCanonical) }}"
            placeholder="Leave blank to use this page's URL">
-    <div class="form-text">Only set this when this page should point somewhere else.</div>
+    <div class="form-text">
+        Leave blank to use this page's URL automatically: <code>{{ $seoPreviewUrl }}</code>.
+        Only set a value when this page should point somewhere else.
+    </div>
     @error($seoCanonicalName)
     <p class="validation-message">{{ $message }}</p>
     @enderror
@@ -89,6 +93,7 @@
               placeholder="Leave blank for the automatic description">{{ $seoOld($seoDescriptionName, $seoMetaDescription) }}</textarea>
     <div class="form-text">
         <span data-seo-counter-for="{{ $seoPrefix }}_meta_description">0</span>/160 characters recommended
+        <span class="seo-field-warning" data-seo-warning-for="{{ $seoPrefix }}_meta_description"></span>
     </div>
     @error($seoDescriptionName)
     <p class="validation-message">{{ $message }}</p>
@@ -98,8 +103,8 @@
 <div class="col-12 mb-4">
     <div class="seo-preview" aria-hidden="true">
         <div class="seo-preview-url">{{ \Illuminate\Support\Str::limit($seoPreviewUrl, 80) }}</div>
-        <div class="seo-preview-title" data-seo-preview-title>Page title preview</div>
-        <div class="seo-preview-desc" data-seo-preview-desc>Meta description preview — start typing above to see how the result will look.</div>
+        <div class="seo-preview-title" data-seo-preview-title data-seo-fallback="Page title preview">Page title preview</div>
+        <div class="seo-preview-desc" data-seo-preview-desc data-seo-fallback="Meta description preview — start typing above to see how the result will look.">Meta description preview — start typing above to see how the result will look.</div>
     </div>
 </div>
 
@@ -109,7 +114,7 @@
         <textarea name="{{ $seoContentName }}" id="{{ $seoPrefix }}_content"
                   class="form-control seo-rich-text" rows="12">{{ $seoOld($seoContentName, $seoContent) }}</textarea>
         <div class="form-text">
-            Supports H1–H6 headings, bold, italic, bulleted and numbered lists, internal links (quick list includes categories, brands and key pages), external links with custom anchor text, images with ALT text, and raw HTML via the Code view. If the content contains an H1, the page's built-in heading is demoted so each page keeps exactly one H1.
+            Supports H1–H6 headings, bold, italic, underlined text, bulleted and numbered lists, internal links (quick list includes categories, brands and key pages), external links with custom anchor text, images with ALT text, and raw HTML via the Code view. The page title is always the single primary H1; content headings are re-levelled starting at H2 (their visual size is preserved) so the heading hierarchy stays logical.
         </div>
         @error($seoContentName)
         <p class="validation-message">{{ $message }}</p>
@@ -142,55 +147,9 @@
 
     @push('scripts')
         <script>
-            (function () {
-                function initSeoForm(form) {
-                    var title = form.querySelector('[data-seo-title]');
-                    var desc = form.querySelector('[data-seo-description]');
-                    var previewTitle = form.querySelector('[data-seo-preview-title]');
-                    var previewDesc = form.querySelector('[data-seo-preview-desc]');
-
-                    function sync() {
-                        if (title) {
-                            var t = title.value.trim();
-                            var counter = form.querySelector('[data-seo-counter-for="' + title.id + '"]');
-                            if (counter) {
-                                counter.textContent = t.length;
-                                counter.classList.toggle('seo-counter-over', t.length > 60);
-                            }
-                            if (previewTitle) {
-                                previewTitle.textContent = t || 'Page title preview';
-                            }
-                        }
-
-                        if (desc) {
-                            var d = desc.value.trim();
-                            var dCounter = form.querySelector('[data-seo-counter-for="' + desc.id + '"]');
-                            if (dCounter) {
-                                dCounter.textContent = d.length;
-                                dCounter.classList.toggle('seo-counter-over', d.length > 160);
-                            }
-                            if (previewDesc) {
-                                previewDesc.textContent = d || 'Meta description preview — start typing above to see how the result will look.';
-                            }
-                        }
-                    }
-
-                    [title, desc].forEach(function (el) {
-                        if (el) el.addEventListener('input', sync);
-                    });
-
-                    sync();
-                }
-
-                document.querySelectorAll('form').forEach(function (form) {
-                    if (form.querySelector('[data-seo-title]')) initSeoForm(form);
-                });
-            })();
-
-            // Rich SEO content: WYSIWYG with an HTML/source mode. H1 is not offered
-            // so pages keep a single H1 (the page title). Editors only initialise
-            // when their tab is visible, otherwise TinyMCE injects helper markup
-            // into hidden panes and stretches the page.
+            // Rich SEO content: WYSIWYG with an HTML/source mode. H1-H6 are
+            // all available; rendered publicly, content headings are re-levelled
+            // below the single page H1. Editors only initialise when visible.
             document.addEventListener('DOMContentLoaded', function () {
                 if (!window.tinymce) return;
 
@@ -218,6 +177,16 @@
                             block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
                             link_list: @json($seoLinkList),
                             link_default_protocol: 'https',
+                            target_list: [
+                                { title: 'Same window', value: '' },
+                                { title: 'New window', value: '_blank' }
+                            ],
+                            rel_list: [
+                                { title: 'No rel', value: '' },
+                                { title: 'noopener', value: 'noopener' },
+                                { title: 'nofollow', value: 'nofollow' },
+                                { title: 'noopener noreferrer', value: 'noopener noreferrer' }
+                            ],
                             image_description: true,
                             image_advtab: true,
                             image_caption: true,

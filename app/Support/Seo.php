@@ -99,9 +99,10 @@ final class Seo
     /**
      * Render stored rich SEO content safely for the page body.
      *
-     * The first H1 inside the content is preserved (and the page's own heading
-     * is demoted by the view) so H1 is fully supported while every page still
-     * keeps exactly one H1. Any extra H1s in the same block become H2.
+     * The page's own title is always the single primary H1, so headings inside
+     * the content are re-levelled starting at H2 and follow a logical hierarchy.
+     * The original Bootstrap heading class (h1..h6) is preserved on any changed
+     * tag so the visual size the admin chose stays the same.
      */
     public static function content(?string $html, bool $singleH1 = true): string
     {
@@ -115,35 +116,7 @@ final class Seo
             return $html;
         }
 
-        $keepCurrentH1 = false;
-        $usedH1        = false;
-
-        return (string) preg_replace_callback(
-            '/<(\/?)h1(\s[^>]*)?>/i',
-            static function (array $match) use (&$keepCurrentH1, &$usedH1): string {
-                if ($match[1] === '/') {
-                    if ($keepCurrentH1) {
-                        $keepCurrentH1 = false;
-
-                        return '</h1>';
-                    }
-
-                    return '</h2>';
-                }
-
-                if (! $usedH1) {
-                    $usedH1        = true;
-                    $keepCurrentH1 = true;
-
-                    return $match[0];
-                }
-
-                $keepCurrentH1 = false;
-
-                return '<h2' . ($match[2] ?? '') . '>';
-            },
-            $html
-        );
+        return self::normalizeHeadings($html, 2);
     }
 
     /**

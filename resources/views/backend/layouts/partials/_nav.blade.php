@@ -279,6 +279,11 @@
                 @endif
 
                 @if($adminUser?->can('settings.view'))
+                    <a class="nav-link {{ request()->routeIs('tracking.*') ? 'active' : '' }}" href="{{ route('tracking.index') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-bullseye"></i></div>
+                        Tracking &amp; Integrations
+                    </a>
+
                     <a class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.index') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-sliders-h"></i></div>
                         Settings

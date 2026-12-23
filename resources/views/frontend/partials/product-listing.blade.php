@@ -11,8 +11,7 @@
     $headingTitle  = $pageTitle ?? (request('q') ? 'Search Results for "' . request('q') . '"' : 'All Products');
 
     // Long-form SEO content for this category/brand (admin -> SEO content field).
-    $listingSeoContent   = \App\Support\Seo::content($category?->description ?? $brand?->description);
-    $listingHasContentH1 = \App\Support\Seo::hasH1($listingSeoContent);
+    $listingSeoContent = \App\Support\Seo::content($category?->description ?? $brand?->description);
 @endphp
 
 {{-- ===== Mobile Filter Drawer (hidden on lg+) ===== --}}
@@ -69,11 +68,7 @@
                          onerror="this.style.display='none';">
                 @endif
                 <div>
-                    @if($listingHasContentH1)
-                        <div class="shop-page-title">{{ $headingTitle }}</div>
-                    @else
-                        <h1 class="shop-page-title">{{ $headingTitle }}</h1>
-                    @endif
+                    <h1 class="shop-page-title">{{ $headingTitle }}</h1>
                     @if($pageDesc)
                         <p class="shop-page-desc">{{ $pageDesc }}</p>
                     @endif

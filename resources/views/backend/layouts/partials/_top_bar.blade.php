@@ -94,6 +94,23 @@
     .swal2-popup.swal-admin-popup .swal2-icon {
         margin: 0 auto 14px !important;
     }
+    .seo-field-warning {
+        display: block;
+        margin-top: 3px;
+        font-size: 11.5px;
+        line-height: 1.4;
+        color: var(--theme-text-color, #E4F5EC);
+        opacity: .75;
+    }
+    .seo-field-warning.is-warning {
+        color: #ffcf2f;
+        opacity: 1;
+        font-weight: 600;
+    }
+    .seo-field-warning.is-ok {
+        color: #7ddca8;
+        opacity: 1;
+    }
 </style>
 @push('scripts')
     <script>
@@ -178,6 +195,99 @@
                     HTMLFormElement.prototype.submit.call(form);
                 });
             }, true);
+        })();
+    </script>
+
+    <script>
+        // SEO title / meta description counters, warnings and preview for every admin form.
+        (function () {
+            function warningText(field, kind) {
+                var value = field.value.trim();
+                var max = kind === 'title' ? 60 : 160;
+                var label = kind === 'title' ? 'SEO title' : 'meta description';
+
+                if (value === '') {
+                    return {
+                        text: 'Missing — the automatic ' + label + ' fallback will be used.',
+                        state: 'warning'
+                    };
+                }
+
+                if (value.length > max) {
+                    return {
+                        text: 'Over the recommended ' + max + ' characters — search engines may truncate it.',
+                        state: 'warning'
+                    };
+                }
+
+                return {
+                    text: 'Looks good (' + value.length + '/' + max + ' characters).',
+                    state: 'ok'
+                };
+            }
+
+            function syncField(form, field, kind) {
+                if (!field) return;
+
+                var value = field.value.trim();
+                var max = kind === 'title' ? 60 : 160;
+                var counter = form.querySelector('[data-seo-counter-for="' + field.id + '"]');
+
+                if (counter) {
+                    counter.textContent = value.length;
+                    counter.classList.toggle('seo-counter-over', value.length > max);
+                }
+
+                var warning = form.querySelector('[data-seo-warning-for="' + field.id + '"]');
+                if (warning) {
+                    var info = warningText(field, kind);
+                    warning.textContent = info.text;
+                    warning.classList.toggle('is-warning', info.state === 'warning');
+                    warning.classList.toggle('is-ok', info.state === 'ok');
+                }
+
+                if (kind === 'title') {
+                    var previewTitle = form.querySelector('[data-seo-preview-title]');
+                    if (previewTitle) {
+                        previewTitle.textContent = value || previewTitle.getAttribute('data-seo-fallback') || 'Page title preview';
+                    }
+                } else {
+                    var previewDesc = form.querySelector('[data-seo-preview-desc]');
+                    if (previewDesc) {
+                        previewDesc.textContent = value || previewDesc.getAttribute('data-seo-fallback') || 'Meta description preview — start typing above to see how the result will look.';
+                    }
+                }
+            }
+
+            function initSeoForm(form) {
+                var title = form.querySelector('[data-seo-title]');
+                var desc = form.querySelector('[data-seo-description]');
+
+                if (!title && !desc) return;
+
+                if (title) {
+                    title.setAttribute('data-seo-bound', '1');
+                    title.addEventListener('input', function () { syncField(form, title, 'title'); });
+                }
+
+                if (desc) {
+                    desc.setAttribute('data-seo-bound', '1');
+                    desc.addEventListener('input', function () { syncField(form, desc, 'description'); });
+                }
+
+                if (title) syncField(form, title, 'title');
+                if (desc) syncField(form, desc, 'description');
+            }
+
+            window.seoInitForms = function (root) {
+                (root || document).querySelectorAll('form').forEach(function (form) {
+                    if (form.querySelector('[data-seo-title]:not([data-seo-bound]), [data-seo-description]:not([data-seo-bound])')) {
+                        initSeoForm(form);
+                    }
+                });
+            };
+
+            window.seoInitForms(document);
         })();
     </script>
 

@@ -295,7 +295,7 @@
                                                 'seoMetaDescription' => $product->meta_description,
                                                 'seoCanonical'       => $product->canonical_url,
                                                 'seoPreviewUrl'      => route('shop.product', $product->slug),
-                                                'seoIntro'           => 'Used on the product page. Leave blank to fall back to the product name and short description.',
+                                                'seoIntro'           => 'Used on the product page. Leave blank to fall back to the product name and short description. Product JSON-LD structured data is generated automatically from the product data.',
                                             ])
                                             <div class="col-lg-12 mb-3">
                                                 {{html()->label('OG Image (1200px X 630px)', 'og_image')}}

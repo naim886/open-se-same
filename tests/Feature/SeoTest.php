@@ -47,11 +47,11 @@ class SeoTest extends TestCase
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertSame(1, substr_count(strtolower($html), '<h1'), 'The homepage must keep a single H1');
-        $this->assertStringContainsString('<h1>Sneaky H1</h1>', $html, 'The first content H1 is preserved');
-        $this->assertStringContainsString('<h2>Second H1 becomes H2</h2>', $html, 'Extra content H1s are demoted');
-        $this->assertStringNotContainsString('<h1 class="home-seo-h1">', $html);
-        $this->assertStringContainsString('<div class="home-seo-h1">', $html);
+        $this->assertSame(1, substr_count(strtolower($html), '<h1'), 'The homepage must keep a single primary H1');
+        $this->assertStringContainsString('<h1 class="home-seo-h1">', $html, 'The primary H1 stays on the homepage heading');
+        $this->assertStringContainsString('<h2 class="h1">Sneaky H1</h2>', $html, 'Content H1 is re-levelled to H2 with its visual size kept');
+        $this->assertStringContainsString('<h2 class="h1">Second H1 becomes H2</h2>', $html);
+        $this->assertStringNotContainsString('<h1>Sneaky H1</h1>', $html);
     }
 
     public function test_category_page_keeps_one_h1_when_seo_content_contains_one(): void
@@ -64,9 +64,9 @@ class SeoTest extends TestCase
 
         $html = $this->get(route('shop.category', $category->slug))->assertOk()->getContent();
 
-        $this->assertSame(1, substr_count(strtolower($html), '<h1'), 'The category page must keep a single H1');
-        $this->assertStringContainsString('<h1>Desk Toys buying guide</h1>', $html);
-        $this->assertStringNotContainsString('<h1 class="shop-page-title">', $html);
+        $this->assertSame(1, substr_count(strtolower($html), '<h1'), 'The category page must keep a single primary H1');
+        $this->assertStringContainsString('<h1 class="shop-page-title">Desk Toys</h1>', $html);
+        $this->assertStringContainsString('<h2 class="h1">Desk Toys buying guide</h2>', $html);
     }
 
     public function test_homepage_canonical_override_is_used(): void
@@ -331,6 +331,92 @@ class SeoTest extends TestCase
         $this->assertSame('Settings title', Setting::get('seo.home.meta_title'));
         $this->assertSame('<h2>Settings content</h2>', Setting::get('seo.home.content'));
         $this->assertSame('70', Setting::get('delivery.inside_dhaka'), 'Other sections must be untouched');
+    }
+
+    public function test_admin_can_manage_page_and_blog_seo_fields_with_canonical_url(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get(route('page.create'))
+            ->assertOk()
+            ->assertSee('Canonical URL')
+            ->assertSee('data-seo-title', false)
+            ->assertSee('data-seo-warning-for="page_meta_title"', false)
+            ->assertSee('Heading 1=h1', false);
+
+        $this->actingAs($admin)
+            ->post(route('page.store'), [
+                'title'            => 'About Us SEO',
+                'slug'             => 'about-us-seo',
+                'status'           => \App\Models\Page::STATUS_ACTIVE,
+                'sort_order'       => 1,
+                'meta_title'       => 'About Us Custom Title',
+                'meta_description' => 'About us custom description.',
+                'canonical_url'    => 'https://open-se-same-v2.test/about-us-canonical',
+                'description'      => '<h2>Heading</h2><p>Body</p>',
+            ])
+            ->assertRedirect(route('page.index'));
+
+        $page = \App\Models\Page::query()->where('slug', 'about-us-seo')->firstOrFail();
+        $this->assertSame('https://open-se-same-v2.test/about-us-canonical', $page->canonical_url);
+
+        $this->get(route('shop.page', $page->slug))
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="https://open-se-same-v2.test/about-us-canonical"', false);
+
+        $this->actingAs($admin)
+            ->get(route('page.edit', $page))
+            ->assertOk()
+            ->assertSee('data-seo-warning-for="page_meta_description"', false)
+            ->assertSee('about-us-canonical', false);
+
+        $this->actingAs($admin)
+            ->get(route('blog.create'))
+            ->assertOk()
+            ->assertSee('Canonical URL')
+            ->assertSee('data-seo-title', false)
+            ->assertSee('Heading 1=h1', false);
+
+        $this->actingAs($admin)
+            ->post(route('blog.store'), [
+                'title'            => 'Blog SEO Post',
+                'slug'             => 'blog-seo-post',
+                'status'           => \App\Models\Blog::STATUS_ACTIVE,
+                'meta_title'       => 'Blog Custom Title',
+                'meta_description' => 'Blog custom description.',
+                'canonical_url'    => 'https://open-se-same-v2.test/blog-canonical',
+                'description'      => '<p>Blog body</p>',
+                'read_time'        => 2,
+            ])
+            ->assertRedirect(route('blog.index'));
+
+        $blog = \App\Models\Blog::query()->where('slug', 'blog-seo-post')->firstOrFail();
+        $this->assertSame('https://open-se-same-v2.test/blog-canonical', $blog->canonical_url);
+
+        $this->get(route('shop.blog', $blog->slug))
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="https://open-se-same-v2.test/blog-canonical"', false);
+    }
+
+    public function test_seo_forms_show_missing_field_warnings_and_automatic_canonical_default(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get(route('settings.index', ['tab' => 'seo']))
+            ->assertOk()
+            ->assertSee('seo-field-warning', false)
+            ->assertSee('data-seo-warning-for="home_meta_title"', false)
+            ->assertSee("Leave blank to use this page's URL automatically", false);
+
+        $product = $this->product($this->category(), null, ['slug' => 'seo-warning-product']);
+
+        $this->actingAs($admin)
+            ->get(route('product.edit', $product->id))
+            ->assertOk()
+            ->assertSee('Product JSON-LD structured data is generated automatically from the product data.', false)
+            ->assertSee('data-seo-warning-for="product_meta_title"', false);
     }
 
     // ── helpers ──────────────────────────────────────────────────────────

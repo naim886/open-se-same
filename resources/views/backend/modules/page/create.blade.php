@@ -37,16 +37,33 @@
                     <small class="text-muted">Lower first.</small>
                 </div>
 
-                <div class="col-lg-5 mb-4 position-relative">
+                <div class="col-lg-7 mb-4 position-relative">
                     {{ html()->label('Meta Title (auto-generated)', 'meta_title') }}
-                    {{ html()->text('meta_title')->placeholder('auto-generated from title')->class('form-control')->id('meta_title') }}
+                    {{ html()->text('meta_title')->placeholder('auto-generated from title')->class('form-control')->id('page_meta_title')->attribute('data-seo-title', true)->value(old('meta_title')) }}
+                    <div class="form-text">
+                        <span data-seo-counter-for="page_meta_title">0</span>/60 characters recommended
+                        <span class="seo-field-warning" data-seo-warning-for="page_meta_title"></span>
+                    </div>
                     @error('meta_title') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="col-lg-12 mb-4 position-relative">
                     {{ html()->label('Meta Description', 'meta_description') }}
-                    {{ html()->textarea('meta_description')->placeholder('Enter meta description (max 500 chars)')->class('form-control')->rows(2)->maxlength(500) }}
+                    {{ html()->textarea('meta_description')->placeholder('Enter meta description (recommended max 160 chars)')->class('form-control')->id('page_meta_description')->rows(2)->maxlength(500)->attribute('data-seo-description', true)->value(old('meta_description')) }}
+                    <div class="form-text">
+                        <span data-seo-counter-for="page_meta_description">0</span>/160 characters recommended
+                        <span class="seo-field-warning" data-seo-warning-for="page_meta_description"></span>
+                    </div>
                     @error('meta_description') <p class="validation-message">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="col-lg-12 mb-4 position-relative">
+                    {{ html()->label('Canonical URL', 'canonical_url') }}
+                    <input type="url" name="canonical_url" id="page_canonical_url" class="form-control" maxlength="255"
+                           placeholder="Leave blank to use this page's URL automatically"
+                           value="{{ old('canonical_url') }}">
+                    <div class="form-text">Leave blank to use this page's URL automatically. Only set a value when this page should point somewhere else.</div>
+                    @error('canonical_url') <p class="validation-message">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="col-lg-12 mb-4 position-relative">
@@ -122,6 +139,22 @@ document.addEventListener('DOMContentLoaded', function () {
         content_css: 'dark',
         plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
         toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
+        block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
+        link_default_protocol: 'https',
+        target_list: [
+            { title: 'Same window', value: '' },
+            { title: 'New window', value: '_blank' }
+        ],
+        rel_list: [
+            { title: 'No rel', value: '' },
+            { title: 'noopener', value: 'noopener' },
+            { title: 'nofollow', value: 'nofollow' },
+            { title: 'noopener noreferrer', value: 'noopener noreferrer' }
+        ],
+        image_description: true,
+        image_advtab: true,
+        image_caption: true,
+        a11y_advanced_options: true,
         images_upload_handler: function (blobInfo, progress) {
             return new Promise(function (resolve, reject) {
                 var fd = new FormData();

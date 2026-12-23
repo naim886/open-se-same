@@ -126,6 +126,7 @@ class Blog extends Model
             'slug'             => $slug,
             'meta_title'       => $metaTitle,
             'meta_description' => $request->input('meta_description'),
+            'canonical_url'    => $request->input('canonical_url') ?: null,
             'description'      => $description,
             'author'           => $request->input('author'),
             'status'           => $request->input('status', self::STATUS_ACTIVE),

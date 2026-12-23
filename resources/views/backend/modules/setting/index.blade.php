@@ -11,7 +11,6 @@
         'invoice' => ['label' => 'Invoice & Branding', 'icon' => 'fas fa-file-invoice'],
         'courier' => ['label' => 'Courier Integrations', 'icon' => 'fas fa-shipping-fast'],
         'payment' => ['label' => 'Payment Gateways', 'icon' => 'fas fa-credit-card'],
-        'analytics' => ['label' => 'Analytics & Conversion Tracking', 'icon' => 'fas fa-chart-line'],
         'social' => ['label' => 'Social Media Links', 'icon' => 'fas fa-share-alt'],
         'notifications' => ['label' => 'Notifications', 'icon' => 'fas fa-bell'],
         'inventory' => ['label' => 'Inventory & CRM', 'icon' => 'fas fa-warehouse'],
@@ -487,67 +486,6 @@
                 </div>
 
                 {{-- ── Analytics & Conversion Tracking ─────────────────── --}}
-                <div class="tab-pane fade {{ $activeTab === 'analytics' ? 'show active' : '' }}"
-                     id="settings-analytics" role="tabpanel" aria-labelledby="settings-tab-analytics">
-                    <form action="{{ route('settings.update') }}" method="POST">
-                        @csrf
-                        @method('PUT')
-                        <input type="hidden" name="section" value="analytics">
-                    <div class="card mb-4">
-                        <div class="card-header fw-bold">
-                            <i class="fas fa-chart-line me-2"></i>Analytics &amp; Conversion Tracking
-                        </div>
-                        <div class="card-body">
-                            <p class="text-muted mb-3" style="font-size:13px;">
-                                Meta Pixel, Meta Conversions API and Google Analytics. Leave a field empty to
-                                disable that tracker. Events are deduplicated with shared event IDs and use BDT values.
-                            </p>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label" style="font-size:13px; font-weight:600;">Meta Pixel ID</label>
-                                    <input type="text" class="form-control" name="settings[analytics.meta.pixel_id]"
-                                           value="{{ $val('analytics.meta.pixel_id') }}" placeholder="e.g. 2238997253621126">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" style="font-size:13px; font-weight:600;">Meta Conversions API Token</label>
-                                    <input type="password" class="form-control" name="settings[analytics.meta.capi_token]"
-                                           value="{{ $val('analytics.meta.capi_token') }}" autocomplete="off"
-                                           placeholder="Events Manager → Conversions API access token">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" style="font-size:13px; font-weight:600;">Meta Test Event Code</label>
-                                    <input type="text" class="form-control" name="settings[analytics.meta.test_event_code]"
-                                           value="{{ $val('analytics.meta.test_event_code') }}" placeholder="Optional, e.g. TEST12345">
-                                    <div class="text-muted mt-1" style="font-size:12px;">
-                                        Use this only while testing in Events Manager → Test Events.
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" style="font-size:13px; font-weight:600;">GA4 Measurement ID</label>
-                                    <input type="text" class="form-control" name="settings[analytics.ga4.measurement_id]"
-                                           value="{{ $val('analytics.ga4.measurement_id') }}" placeholder="G-XXXXXXXXXX">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" style="font-size:13px; font-weight:600;">Universal Analytics ID</label>
-                                    <input type="text" class="form-control" name="settings[analytics.ga.measurement_id]"
-                                           value="{{ $val('analytics.ga.measurement_id') }}" placeholder="UA-XXXXXXXXX-X (optional)">
-                                    <div class="text-muted mt-1" style="font-size:12px;">
-                                        Optional legacy Google Analytics property.
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-end mb-5">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save me-1"></i>Save Analytics
-                        </button>
-                    </div>
-                    </form>
-                </div>
-
-                {{-- ── Social Media Links ──────────────────────────────── --}}
                 <div class="tab-pane fade {{ $activeTab === 'social' ? 'show active' : '' }}"
                      id="settings-social" role="tabpanel" aria-labelledby="settings-tab-social">
                     <form action="{{ route('settings.update') }}" method="POST">

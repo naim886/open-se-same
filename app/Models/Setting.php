@@ -57,10 +57,16 @@ class Setting extends Model
 
         // Analytics & conversion tracking.
         'analytics.meta.pixel_id' => '2238997253621126',
+        'analytics.meta.pixel_code' => '',
+        'analytics.meta.capi_enabled' => '1',
         'analytics.meta.capi_token' => '',
         'analytics.meta.test_event_code' => '',
         'analytics.ga4.measurement_id' => 'G-0C0K5XZEQF',
         'analytics.ga.measurement_id' => '',
+        'analytics.google.tag_code' => '',
+        'analytics.google.site_verification' => '',
+        'tracking.header_scripts' => '',
+        'tracking.body_scripts' => '',
 
         // Payment gateways.
         'payment.sslcommerz.enabled' => '0',
@@ -170,6 +176,40 @@ class Setting extends Model
         );
 
         static::$memo = null;
+    }
+
+    /**
+     * Read a sensitive value that is stored encrypted (with legacy plaintext fallback).
+     */
+    public static function secret(string $key, string $default = ''): string
+    {
+        $stored = (string) (static::map()[$key] ?? '');
+
+        if ($stored === '') {
+            return $default;
+        }
+
+        try {
+            return (string) \Illuminate\Support\Facades\Crypt::decryptString($stored);
+        } catch (\Throwable) {
+            // Legacy plaintext value (or APP_KEY rotated): still usable.
+            return $stored;
+        }
+    }
+
+    /**
+     * Store a sensitive value encrypted at rest. Empty value clears it.
+     */
+    public static function setSecret(string $key, ?string $value): void
+    {
+        $value = trim((string) $value);
+
+        static::set($key, $value === '' ? '' : \Illuminate\Support\Facades\Crypt::encryptString($value));
+    }
+
+    public static function hasSecret(string $key): bool
+    {
+        return static::secret($key) !== '';
     }
 
     public static function setMany(array $values): void

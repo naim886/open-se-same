@@ -233,6 +233,10 @@ Route::group(['middleware' => ['auth', 'admin.permission'], 'prefix' => 'admin']
     Route::get('settings', [\App\Http\Controllers\Backend\SettingController::class, 'index'])->name('settings.index');
     Route::put('settings', [\App\Http\Controllers\Backend\SettingController::class, 'update'])->name('settings.update');
 
+    // Tracking & Integrations
+    Route::get('tracking', [\App\Http\Controllers\Backend\TrackingController::class, 'index'])->name('tracking.index');
+    Route::put('tracking', [\App\Http\Controllers\Backend\TrackingController::class, 'update'])->name('tracking.update');
+
     // Users (Admin/Super Admin only)
     Route::get('users', [\App\Http\Controllers\Backend\UserController::class, 'index'])->name('admin.users.index');
     Route::patch('users/{user}/toggle-status', [\App\Http\Controllers\Backend\UserController::class, 'toggleStatus'])->name('admin.users.toggleStatus');

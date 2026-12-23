@@ -5,7 +5,6 @@
     $seoHomeDescription = trim((string) \App\Models\Setting::effective('seo.home.meta_description'));
     $seoHomeCanonical   = trim((string) \App\Models\Setting::effective('seo.home.canonical'));
     $seoHomeContent     = \App\Support\Seo::content(\App\Models\Setting::effective('seo.home.content'));
-    $seoHomeHasH1       = \App\Support\Seo::hasH1($seoHomeContent);
 
     $seoHomeTitle       = $seoHomeTitle ?: 'OpenSesame BD | Best treasures & miniature car in Bangladesh';
     $seoHomeDescription = $seoHomeDescription ?: 'Shop hidden treasures, rose bears and miniature cars at OpenSesame BD. Fast delivery across Bangladesh.';
@@ -79,7 +78,7 @@ if ($schemaProducts->isNotEmpty()) {
 @section('content')
 
 @if($firstType !== 'banner')
-    @include('frontend.partials.home-seo-heading', ['contentHasH1' => $seoHomeHasH1])
+    @include('frontend.partials.home-seo-heading')
 @endif
 
 @foreach($blocks as $block)
@@ -124,7 +123,7 @@ if ($schemaProducts->isNotEmpty()) {
             @endif
         </section>
 
-        @include('frontend.partials.home-seo-heading', ['contentHasH1' => $seoHomeHasH1])
+        @include('frontend.partials.home-seo-heading')
 
     @elseif($block['type'] === 'category_tiles')
         <!-- Shop by Category -->

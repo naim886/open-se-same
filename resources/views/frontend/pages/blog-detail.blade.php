@@ -1,34 +1,44 @@
 @extends('frontend.layouts.app')
 
-@section('title',          $blog->meta_title ?? $blog->title . ' - OpenSesame BD')
-@if($blog->meta_description)
-@section('meta_description', $blog->meta_description)
-@endif
-@section('og_title',       $blog->meta_title ?? $blog->title . ' - OpenSesame BD')
-@section('og_description', $blog->meta_description ?? $blog->excerpt ?? '')
+@php
+    $blogSchemaUrl  = \App\Support\Seo::canonical($blog->canonical_url);
+    $blogSchemaImg  = $blog->cover_photo ? asset('storage/' . $blog->cover_photo) : asset('images/og.webp');
+    $blogMetaDesc   = trim((string) ($blog->meta_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) ($blog->description ?? ''))), 160)));
+    $blogAuthorName = trim((string) ($blog->author ?? '')) ?: 'OpenSesame BD';
+@endphp
+
+@section('title',          ($blog->meta_title ?: $blog->title . ' - OpenSesame BD'))
+@section('meta_description', $blogMetaDesc ?: $blog->title . ' - Read more on OpenSesame BD.')
+@section('canonical',      (string) ($blog->canonical_url ?? ''))
+@section('og_title',       ($blog->meta_title ?: $blog->title . ' - OpenSesame BD'))
+@section('og_description', $blogMetaDesc ?: $blog->title . ' - Read more on OpenSesame BD.')
 @section('og_type',        'article')
-@section('og_image',       $blog->thumbnail ? asset('storage/'.$blog->thumbnail) : asset('images/og.webp'))
+@section('og_image',       $blogSchemaImg)
 
 @section('schema')
 @php
 use Spatie\SchemaOrg\Schema;
 use Illuminate\Support\Str;
+
 $articleSchema = Schema::blogPosting()
-    ->headline($blog->meta_title ?? $blog->title)
-    ->name($blog->meta_title ?? $blog->title)
-    ->description(strip_tags($blog->meta_description ?? Str::limit(strip_tags($blog->description ?? ''), 200)))
-    ->image($blog->cover_photo ? asset('storage/'.$blog->cover_photo) : asset('images/og.webp'))
-    ->url(route('shop.blog', $blog->slug))
+    ->headline($blog->title)
+    ->name($blog->title)
+    ->description($blogMetaDesc ?: $blog->title)
+    ->image([$blogSchemaImg])
+    ->url($blogSchemaUrl)
+    ->mainEntityOfPage(Schema::webPage()->url($blogSchemaUrl))
     ->datePublished($blog->created_at->toIso8601String())
-    ->dateModified($blog->updated_at->toIso8601String())
+    ->dateModified(($blog->updated_at ?? $blog->created_at)->toIso8601String())
+    ->inLanguage('en')
     ->author(
         $blog->author
             ? Schema::person()->name($blog->author)
-            : Schema::organization()->name('OpenSesame BD')
+            : Schema::organization()->name('OpenSesame BD')->url(url('/'))
     )
     ->publisher(
         Schema::organization()
             ->name('OpenSesame BD')
+            ->url(url('/'))
             ->logo(Schema::imageObject()->url(asset('images/logo-web.png')))
     );
 echo $articleSchema->toScript();

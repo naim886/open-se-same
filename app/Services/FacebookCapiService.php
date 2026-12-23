@@ -31,12 +31,13 @@ class FacebookCapiService
         string $sourceUrl = ''
     ): void {
         $pixelId = trim((string) Setting::effective('analytics.meta.pixel_id', config('services.facebook.pixel_id')));
-        $token   = trim((string) Setting::effective('analytics.meta.capi_token', ''))
+        $capiEnabled = Setting::bool('analytics.meta.capi_enabled');
+        $token   = trim((string) Setting::secret('analytics.meta.capi_token', ''))
             ?: trim((string) config('services.facebook.capi_token'));
         $testEventCode = trim((string) Setting::effective('analytics.meta.test_event_code', ''));
 
-        if ($pixelId === '' || $token === '') {
-            return; // not configured — silently skip
+        if (! $capiEnabled || $pixelId === '' || $token === '') {
+            return; // not configured / disabled — silently skip
         }
 
         Api::init(null, null, $token);

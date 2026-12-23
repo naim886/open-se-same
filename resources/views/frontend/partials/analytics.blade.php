@@ -1,7 +1,52 @@
 @php
-    $metaPixelId = \App\Models\Setting::effective('analytics.meta.pixel_id', '2238997253621126');
-    $ga4Id       = \App\Models\Setting::effective('analytics.ga4.measurement_id', 'G-0C0K5XZEQF');
-    $gaId        = \App\Models\Setting::effective('analytics.ga.measurement_id', '');
+    $metaPixelCode      = trim((string) \App\Models\Setting::effective('analytics.meta.pixel_code', ''));
+    $googleTagCode      = trim((string) \App\Models\Setting::effective('analytics.google.tag_code', ''));
+    $gscVerificationRaw = trim((string) \App\Models\Setting::effective('analytics.google.site_verification', ''));
+    $customHeadScripts  = trim((string) \App\Models\Setting::effective('tracking.header_scripts', ''));
+    $customBodyScripts  = trim((string) \App\Models\Setting::effective('tracking.body_scripts', ''));
+    $customAllScripts   = $customHeadScripts . "\n" . $customBodyScripts;
+
+    // Raw code overrides replace the generated snippets so nothing is installed twice.
+    $metaPixelId = $metaPixelCode !== ''
+        ? ''
+        : trim((string) \App\Models\Setting::effective('analytics.meta.pixel_id', '2238997253621126'));
+    $ga4Id = $googleTagCode !== ''
+        ? ''
+        : trim((string) \App\Models\Setting::effective('analytics.ga4.measurement_id', 'G-0C0K5XZEQF'));
+    $gaId = $googleTagCode !== ''
+        ? ''
+        : trim((string) \App\Models\Setting::effective('analytics.ga.measurement_id', ''));
+
+    // Also skip auto-generated tags when the admin already pasted the same tag into custom scripts.
+    if ($metaPixelId !== '' && (stripos($customAllScripts, 'connect.facebook.net') !== false
+        || stripos($customAllScripts, 'fbevents.js') !== false
+        || preg_match('/fbq\s*\(\s*[\'"]init[\'"]/', $customAllScripts))) {
+        $metaPixelId = '';
+    }
+
+    if (($ga4Id !== '' || $gaId !== '') && (stripos($customAllScripts, 'googletagmanager.com/gtag/js') !== false
+        || preg_match('/gtag\s*\(\s*[\'"]config[\'"]/', $customAllScripts))) {
+        $ga4Id = '';
+        $gaId = '';
+    }
+
+    // Accept either the full <meta name="google-site-verification" ...> tag or just the code.
+    $gscVerification = '';
+    if ($gscVerificationRaw !== '' && stripos($customAllScripts, 'google-site-verification') === false) {
+        if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $gscVerificationRaw, $gscMatch)) {
+            $gscVerification = trim($gscMatch[1]);
+        } elseif (stripos($gscVerificationRaw, '<meta') === false) {
+            $gscVerification = trim(strip_tags($gscVerificationRaw));
+        }
+    }
+
+    $rawHeadSnippets = [];
+    foreach ([$metaPixelCode, $googleTagCode, $customHeadScripts] as $snippet) {
+        $snippet = trim((string) $snippet);
+        if ($snippet !== '') {
+            $rawHeadSnippets[sha1($snippet)] = $snippet;
+        }
+    }
 
     if (!session()->has('capi_uid')) {
         session(['capi_uid' => (string) \Illuminate\Support\Str::uuid()]);
@@ -24,6 +69,14 @@
     $pixelIp = trim(explode(',', request()->header('CF-Connecting-IP') ?? request()->header('X-Forwarded-For') ?? request()->ip())[0]);
     $pixelUa = request()->userAgent() ?? '';
 @endphp
+
+@if($gscVerification !== '')
+    <meta name="google-site-verification" content="{{ $gscVerification }}">
+@endif
+
+@foreach($rawHeadSnippets as $rawSnippet)
+    {!! $rawSnippet !!}
+@endforeach
 
 @if($metaPixelId)
     <noscript><img height="1" width="1" style="display:none"

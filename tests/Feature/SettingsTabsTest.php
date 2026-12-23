@@ -21,7 +21,7 @@ class SettingsTabsTest extends TestCase
             ->assertSee('Invoice &amp; Branding', false)
             ->assertSee('Courier Integrations')
             ->assertSee('Payment Gateways')
-            ->assertSee('Analytics &amp; Conversion Tracking', false)
+            ->assertSee('Tracking &amp; Integrations', false)
             ->assertSee('Social Media Links')
             ->assertSee('Notifications')
             ->assertSee('Inventory &amp; CRM', false)

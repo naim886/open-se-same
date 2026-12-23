@@ -249,6 +249,22 @@ $(document).ready(function() {
         content_css: 'dark',
         plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
         toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image | numlist bullist | table | removeformat | code',
+        block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
+        link_default_protocol: 'https',
+        target_list: [
+            { title: 'Same window', value: '' },
+            { title: 'New window', value: '_blank' }
+        ],
+        rel_list: [
+            { title: 'No rel', value: '' },
+            { title: 'noopener', value: 'noopener' },
+            { title: 'nofollow', value: 'nofollow' },
+            { title: 'noopener noreferrer', value: 'noopener noreferrer' }
+        ],
+        image_description: true,
+        image_advtab: true,
+        image_caption: true,
+        a11y_advanced_options: true,
         images_upload_handler: function (blobInfo, progress) {
             return new Promise(function (resolve, reject) {
                 var fd = new FormData();

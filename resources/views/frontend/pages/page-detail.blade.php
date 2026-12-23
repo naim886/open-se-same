@@ -8,6 +8,7 @@
 @endif
 @section('og_title', $page->meta_title ?? $page->title . ' - OpenSesame BD')
 @section('og_description', $page->meta_description ?? $page->title . ' - Read more on OpenSesame BD.')
+@section('canonical', (string) ($page->canonical_url ?? ''))
 @section('robots', 'index, follow')
 
 @php
